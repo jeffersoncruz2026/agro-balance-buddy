@@ -28,6 +28,7 @@ export type Database = {
           user_id: string
           valor: number
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           created_at?: string
@@ -69,6 +70,7 @@ export type Database = {
           secao: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           conta: string
           created_at?: string
@@ -108,6 +110,7 @@ export type Database = {
           rodape_texto: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           aliases?: string[]
           contador_documento?: string | null
@@ -145,6 +148,7 @@ export type Database = {
           total_linhas: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           ano: number
           arquivo: string
@@ -190,6 +194,7 @@ export type Database = {
           reduzido: string | null
           saldo_atual: number
         }
+        ComputedFields: never
         Insert: {
           ano: number
           anterior?: number
@@ -241,6 +246,7 @@ export type Database = {
           safra_start_month: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           safra_start_month?: number
@@ -262,6 +268,7 @@ export type Database = {
           id: string
           is_prefixo: boolean
         }
+        ComputedFields: never
         Insert: {
           categoria: string
           conta: string
@@ -288,6 +295,7 @@ export type Database = {
           nomecusto: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -314,6 +322,7 @@ export type Database = {
           total_valor: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           arquivo: string
           created_at?: string
@@ -365,6 +374,7 @@ export type Database = {
           vcodconta: string | null
           vlcusto: number
         }
+        ComputedFields: never
         Insert: {
           codccusto?: string | null
           codcoligada?: string | null
@@ -442,6 +452,7 @@ export type Database = {
           linha_negocio: string
           produto: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -464,6 +475,7 @@ export type Database = {
           nome: string | null
           status: Database["public"]["Enums"]["profile_status"]
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -488,6 +500,7 @@ export type Database = {
           mes: number
           percentual: number
         }
+        ComputedFields: never
         Insert: {
           ano: number
           id?: string
@@ -513,6 +526,7 @@ export type Database = {
           updated_at: string
           vigencia: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -540,6 +554,7 @@ export type Database = {
           updated_at: string
           vigencia: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -565,6 +580,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -718,7 +734,7 @@ export type Database = {
         }[]
       }
       evolucao_saldo: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           ano: number
           categoria: string
@@ -727,7 +743,7 @@ export type Database = {
           valor: number
         }[]
       }
-      fn_safra_inicio: { Args: never; Returns: number }
+      fn_safra_inicio: { Args: Record<PropertyKey, never>; Returns: number }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -736,7 +752,7 @@ export type Database = {
         Returns: boolean
       }
       pendencias_contas: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           contacontabil: string
           qtd: number
@@ -745,7 +761,7 @@ export type Database = {
         }[]
       }
       pendencias_produtos: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           exemplo_depto: string
           produto: string
