@@ -10,4 +10,15 @@ SELECT
     AS estorno_hedge_preserva_sinal,
   (SELECT COUNT(*) = 1 AND bool_and(linha = 'Operações com derivativos (Hedge)' AND NOT is_prefixo)
    FROM public.bp_dre_conta_map WHERE conta = '3.4.04.01.0013' AND demonstrativo = 'DRE')
-    AS conta_classificada_apenas_em_hedge;
+    AS conta_classificada_apenas_em_hedge,
+  (SELECT COUNT(*) = 1 AND bool_and(linha = 'Operações com derivativos (Hedge)' AND NOT is_prefixo)
+   FROM public.bp_dre_conta_map WHERE conta = '3.4.04.01.0025' AND demonstrativo = 'DRE')
+    AS conta_0025_apenas_hedge,
+  (SELECT COUNT(*) = 1 AND bool_and(linha = 'Operações com derivativos (Hedge)' AND NOT is_prefixo)
+   FROM public.bp_dre_conta_map WHERE conta = '3.4.04.05.0012' AND demonstrativo = 'DRE')
+    AS conta_receita_0012_apenas_hedge,
+  (SELECT COUNT(*) = 1 AND bool_and(linha = 'Operações com derivativos (Hedge)' AND NOT is_prefixo)
+   FROM public.bp_dre_conta_map WHERE conta = '3.4.04.05.0013' AND demonstrativo = 'DRE')
+    AS conta_receita_0013_apenas_hedge,
+  public.bp_dre_movimento_sem_hedge('3.4.04.05', 100, -1000, -250) = -650
+    AS receitas_financeiras_excluem_hedge;
