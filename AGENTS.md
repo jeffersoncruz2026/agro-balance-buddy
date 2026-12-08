@@ -8,3 +8,5 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- DRE reports and drill-downs must share `bp_dre_movimento_sem_hedge` and subtract the Hedge child movement from its imported synthetic parent within the same import, company, and period; this prevents double counting without modifying source entries.

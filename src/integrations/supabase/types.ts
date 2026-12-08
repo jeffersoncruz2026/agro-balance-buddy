@@ -675,6 +675,15 @@ export type Database = {
           saldo_atual: number
         }[]
       }
+      bp_dre_movimento_sem_hedge: {
+        Args: {
+          p_conta: string
+          p_creditos: number
+          p_debitos: number
+          p_hedge: number
+        }
+        Returns: number
+      }
       bp_dre_pendencias: {
         Args: { p_ano?: number; p_empresa_id?: string; p_mes?: number }
         Returns: {
