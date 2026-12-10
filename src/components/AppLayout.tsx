@@ -31,11 +31,10 @@ import {
 } from "lucide-react";
 
 const Boi = createLucideIcon("Boi", [
-  ["path", { d: "M7 8C4 8 2 5 3 2c1 3 3 3 5 3m9 3c3 0 5-3 4-6-1 3-3 3-5 3", key: "horns" }],
-  ["path", { d: "M7 9 3 8v3l4 2m10-4 4-1v3l-4 2", key: "ears" }],
-  ["path", { d: "M8 5h8l1 4-1 8H8L7 9Z", key: "head" }],
-  ["rect", { x: "7", y: "16", width: "10", height: "6", rx: "3", key: "muzzle" }],
-  ["path", { d: "M10 10v1m4-1v1m-4 8h.01M14 19h.01", key: "features" }],
+  ["path", { d: "M8 5C6 4 5 2 6 1l5 3m3 0 2-2v4", key: "horns" }],
+  ["path", { d: "M16 7c2-2 5-2 7-1-1 3-4 4-6 3M8 7C5 5 4 7 5 10l3-1", key: "ears" }],
+  ["path", { d: "M7 10c-2 3-4 3-6 3m6-3c0 5 1 9 4 13m-2-12c0 5 2 8 4 12m0 0c0-4 1-6 4-7l3-1c2-1 2-3 0-4l-2-1-2-5c-1-3-6-5-8-2L7 7", key: "head-neck" }],
+  ["path", { d: "m12 8 2 1m1 3 2 1m1 0c2-1 4 0 4 1s-2 2-4 1Z", key: "eye-muzzle" }],
 ]);
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
