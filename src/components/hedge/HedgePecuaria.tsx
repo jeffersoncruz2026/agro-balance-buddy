@@ -3,6 +3,8 @@ import { Bar, BarChart, CartesianGrid, Cell, ComposedChart, Line, LineChart, Ref
 import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import { arrobasHedge, corValor, dataHedge, inteiroHedge, mesHedge, moedaHedge, numeroBR, pctHedge, posicaoDaSafra, resumoAbates, safraPrincipal, sensibilidadeHedge, type BoiAbate, type BoiPosicao, type HedgeDados } from "@/lib/hedge";
 import { Cartao, Secao, Tabela, milhares, milhoes, type Coluna } from "./comum";
 
@@ -33,6 +35,10 @@ export function HedgePecuaria({ dados }: { dados: HedgeDados }) {
   const [simulado, setSimulado] = useState("");
   const safra = safraPrincipal(dados);
   const pos = posicaoDaSafra(dados, safra);
+  const [marcados, setMarcados] = useState<string[]>([]);
+  const alternar = (mes: string, marcar: boolean) => setMarcados(atual => marcar ? [...atual.filter(m => m !== mes), mes] : atual.filter(m => m !== mes));
+  const selecionados = pos.filter(l => marcados.includes(l.mes ?? ""));
+  const somaSelecionados = soma(selecionados, l => l.resultado);
   const outras = [...new Set(dados.boi_posicao.map(l => l.safra).filter((s): s is number => s != null && s !== safra))].sort();
   const grafico = pos.map(l => ({ mes: l.mes ?? "", planejado: l.animais_planejado ?? 0, abatido: l.animais_abatidos ?? 0, protegidas: l.arrobas_protegidas ?? 0 }));
   const rolagens = pos.filter(l => l.resultado_total != null || l.resultado_abate != null || l.rolagem_1 != null || l.mtm != null);
@@ -66,8 +72,16 @@ export function HedgePecuaria({ dados }: { dados: HedgeDados }) {
       </ChartContainer></div> : <p className="py-16 text-center text-sm text-muted-foreground">Sem posição de pecuária neste relatório.</p>}
     </Secao>
 
-    <Secao titulo="Posição em aberto" descricao="% travado acima de 100% em vermelho e abaixo de 50% em amarelo">
-      <Tabela colunas={colunasAberto(pos)} linhas={pos} chave={l => l.mes ?? ""} minWidth={860} />
+    <Secao titulo="Posição em aberto" descricao="% travado acima de 100% em vermelho e abaixo de 50% em amarelo · marque os meses para somar o resultado">
+      <Tabela colunas={[{ titulo: "Somar", esquerda: true, valor: l => <Checkbox aria-label={`Somar ${mesHedge(l.mes)}`} checked={marcados.includes(l.mes ?? "")} onCheckedChange={v => alternar(l.mes ?? "", v === true)} />,
+        rodape: <Checkbox aria-label="Somar todos os meses" checked={!!pos.length && selecionados.length === pos.length} onCheckedChange={v => setMarcados(v === true ? pos.map(l => l.mes ?? "") : [])} /> } as Coluna<BoiPosicao>, ...colunasAberto(pos)]}
+        linhas={pos} chave={l => l.mes ?? ""} minWidth={920} destaque={l => marcados.includes(l.mes ?? "")} />
+      <div role="status" className="max-w-md rounded-md border border-border bg-card p-4">
+        <p className="text-xs font-medium text-muted-foreground">Resultado dos meses selecionados</p>
+        <p className={`mt-1 text-2xl font-semibold tabular-nums ${selecionados.length ? corValor(somaSelecionados) : ""}`}>{selecionados.length ? moedaHedge(somaSelecionados) : "—"}</p>
+        <p className="mt-1 text-xs text-muted-foreground">{selecionados.length ? `${selecionados.length} ${selecionados.length === 1 ? "mês" : "meses"}: ${selecionados.map(l => mesHedge(l.mes)).join(", ")}` : "Marque um ou mais meses na tabela."}</p>
+        {!!selecionados.length && <Button variant="ghost" size="sm" className="mt-2 -ml-2" onClick={() => setMarcados([])}>Limpar seleção</Button>}
+      </div>
     </Secao>
 
     <Secao titulo="Rolagens + MTM" descricao="Como Abate, Rolagens e MTM formam o resultado total">

@@ -82,6 +82,10 @@ describe("conferência com o relatório de novembro/2026", () => {
 });
 
 describe("regras de cálculo", () => {
+  test("resultado dos meses selecionados soma só os meses marcados", () => {
+    const meses = ["2026-12-01", "2027-01-01"];
+    perto(pos.filter(l => meses.includes(l.mes ?? "")).reduce((t, l) => t + (l.resultado ?? 0), 0), -5629412.64 - 2319788, 2);
+  });
   test("cobertura acima de 100% é sobre-hedge", () => {
     const d = { ...e, boi_posicao: pos.map(l => ({ ...l, arrobas_protegidas: (l.arrobas_em_aberto ?? 0) * 1.2 })) };
     assert.equal(indicadoresHedge(d, "2026-11-01").situacaoCobertura, "Sobre-hedge");
