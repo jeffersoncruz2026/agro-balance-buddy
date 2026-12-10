@@ -27,8 +27,16 @@ import {
   ShieldCheck,
   CalendarRange,
   Menu,
-  Beef,
+  createLucideIcon,
 } from "lucide-react";
+
+const Boi = createLucideIcon("Boi", [
+  ["path", { d: "M7 8C4 8 2 5 3 2c1 3 3 3 5 3m9 3c3 0 5-3 4-6-1 3-3 3-5 3", key: "horns" }],
+  ["path", { d: "M7 9 3 8v3l4 2m10-4 4-1v3l-4 2", key: "ears" }],
+  ["path", { d: "M8 5h8l1 4-1 8H8L7 9Z", key: "head" }],
+  ["rect", { x: "7", y: "16", width: "10", height: "6", rx: "3", key: "muzzle" }],
+  ["path", { d: "M10 10v1m4-1v1m-4 8h.01M14 19h.01", key: "features" }],
+]);
 
 type NavItem = { to: string; label: string; icon: ComponentType<{ className?: string }> };
 
@@ -36,7 +44,7 @@ type NavItem = { to: string; label: string; icon: ComponentType<{ className?: st
 const NAV_RELATORIOS = [
   { to: "/balancete-gerencial", label: "Balancete Gerencial", icon: FileStack },
   { to: "/comparativo", label: "Comparativo", icon: CalendarRange },
-  { to: "/estoque-bovinos", label: "Estoque Bovinos", icon: Beef },
+  { to: "/estoque-bovinos", label: "Estoque Bovinos", icon: Boi },
   { to: "/resultado-financeiro", label: "Resultado Financeiro", icon: Landmark },
   { to: "/analise-despesas-adm", label: "Análise Despesas ADM", icon: Newspaper },
   { to: "/performance-rentabilidade", label: "Performance e Rentabilidade", icon: Gauge },
