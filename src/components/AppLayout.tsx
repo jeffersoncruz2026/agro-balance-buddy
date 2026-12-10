@@ -28,6 +28,7 @@ import {
   CalendarRange,
   Menu,
   createLucideIcon,
+  ChartCandlestick,
 } from "lucide-react";
 
 const Boi = createLucideIcon("Boi", [
@@ -44,6 +45,7 @@ const NAV_RELATORIOS = [
   { to: "/balancete-gerencial", label: "Balancete Gerencial", icon: FileStack },
   { to: "/comparativo", label: "Comparativo", icon: CalendarRange },
   { to: "/estoque-bovinos", label: "Estoque Bovinos", icon: Boi },
+  { to: "/hedge", label: "Hedge", icon: ChartCandlestick },
   { to: "/resultado-financeiro", label: "Resultado Financeiro", icon: Landmark },
   { to: "/analise-despesas-adm", label: "Análise Despesas ADM", icon: Newspaper },
   { to: "/performance-rentabilidade", label: "Performance e Rentabilidade", icon: Gauge },

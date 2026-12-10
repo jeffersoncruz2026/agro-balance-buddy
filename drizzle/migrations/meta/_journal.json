@@ -71,6 +71,20 @@
       "when": 1796925286423,
       "tag": "0009_estoque_depreciacao_reprodutores",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796933167456,
+      "tag": "0010_hedge_relatorios",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796934223844,
+      "tag": "0011_hedge_sem_acesso_anonimo",
+      "breakpoints": true
     }
   ]
 }

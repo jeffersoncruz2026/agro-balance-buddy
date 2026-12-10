@@ -364,6 +364,415 @@ export type Database = {
         }
         Relationships: []
       }
+      hedge_agricola: {
+        Row: {
+          bolsa_venda_fisico: number | null
+          commodity: string | null
+          finalizado: boolean | null
+          id: string
+          mes: string | null
+          modelo: string | null
+          ordem: number | null
+          pct_em_aberto: number | null
+          pct_travado: number | null
+          preco_atual_b3: number | null
+          preco_final_basis_atual: number | null
+          preco_final_basis_medio: number | null
+          preco_fixado_b3: number | null
+          relatorio_id: string
+          resultado_bolsa: number | null
+          resultado_por_saca: number | null
+          sacas_planejadas: number | null
+          sacas_protegidas: number | null
+          safra: number | null
+          tipo: string
+          valor_final_saca: number | null
+          valor_projetado_saca: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          bolsa_venda_fisico?: number | null
+          commodity?: string | null
+          finalizado?: boolean | null
+          id?: string
+          mes?: string | null
+          modelo?: string | null
+          ordem?: number | null
+          pct_em_aberto?: number | null
+          pct_travado?: number | null
+          preco_atual_b3?: number | null
+          preco_final_basis_atual?: number | null
+          preco_final_basis_medio?: number | null
+          preco_fixado_b3?: number | null
+          relatorio_id: string
+          resultado_bolsa?: number | null
+          resultado_por_saca?: number | null
+          sacas_planejadas?: number | null
+          sacas_protegidas?: number | null
+          safra?: number | null
+          tipo?: string
+          valor_final_saca?: number | null
+          valor_projetado_saca?: number | null
+        }
+        Update: {
+          bolsa_venda_fisico?: number | null
+          commodity?: string | null
+          finalizado?: boolean | null
+          id?: string
+          mes?: string | null
+          modelo?: string | null
+          ordem?: number | null
+          pct_em_aberto?: number | null
+          pct_travado?: number | null
+          preco_atual_b3?: number | null
+          preco_final_basis_atual?: number | null
+          preco_final_basis_medio?: number | null
+          preco_fixado_b3?: number | null
+          relatorio_id?: string
+          resultado_bolsa?: number | null
+          resultado_por_saca?: number | null
+          sacas_planejadas?: number | null
+          sacas_protegidas?: number | null
+          safra?: number | null
+          tipo?: string
+          valor_final_saca?: number | null
+          valor_projetado_saca?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hedge_agricola_relatorio_id_fkey"
+            columns: ["relatorio_id"]
+            isOneToOne: false
+            referencedRelation: "hedge_relatorios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hedge_boi_abates: {
+        Row: {
+          animais: number | null
+          data_abate: string
+          eficiencia: number | null
+          id: string
+          mes_referencia: string
+          numero: number | null
+          preco_projetado: number | null
+          preco_realizado: number | null
+          relatorio_id: string
+          resultado_por_arroba: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          animais?: number | null
+          data_abate: string
+          eficiencia?: number | null
+          id?: string
+          mes_referencia: string
+          numero?: number | null
+          preco_projetado?: number | null
+          preco_realizado?: number | null
+          relatorio_id: string
+          resultado_por_arroba?: number | null
+        }
+        Update: {
+          animais?: number | null
+          data_abate?: string
+          eficiencia?: number | null
+          id?: string
+          mes_referencia?: string
+          numero?: number | null
+          preco_projetado?: number | null
+          preco_realizado?: number | null
+          relatorio_id?: string
+          resultado_por_arroba?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hedge_boi_abates_relatorio_id_fkey"
+            columns: ["relatorio_id"]
+            isOneToOne: false
+            referencedRelation: "hedge_relatorios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hedge_boi_estrategias: {
+        Row: {
+          contratos: number | null
+          estrategia: string | null
+          gatilho: number | null
+          id: string
+          pct: number | null
+          piso: number | null
+          piso_inferior: number | null
+          preco_trava: number | null
+          relatorio_id: string
+          teto: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          contratos?: number | null
+          estrategia?: string | null
+          gatilho?: number | null
+          id?: string
+          pct?: number | null
+          piso?: number | null
+          piso_inferior?: number | null
+          preco_trava?: number | null
+          relatorio_id: string
+          teto?: number | null
+        }
+        Update: {
+          contratos?: number | null
+          estrategia?: string | null
+          gatilho?: number | null
+          id?: string
+          pct?: number | null
+          piso?: number | null
+          piso_inferior?: number | null
+          preco_trava?: number | null
+          relatorio_id?: string
+          teto?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hedge_boi_estrategias_relatorio_id_fkey"
+            columns: ["relatorio_id"]
+            isOneToOne: false
+            referencedRelation: "hedge_relatorios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hedge_boi_posicao: {
+        Row: {
+          animais_abatidos: number | null
+          animais_em_aberto: number | null
+          animais_plan_compra: number | null
+          animais_plan_recria: number | null
+          animais_planejado: number | null
+          arrobas_abatidas: number | null
+          arrobas_em_aberto: number | null
+          arrobas_plan_compra: number | null
+          arrobas_plan_recria: number | null
+          arrobas_planejado: number | null
+          arrobas_protegidas: number | null
+          id: string
+          mes: string
+          mtm: number | null
+          pct_em_aberto: number | null
+          pct_travado: number | null
+          preco_atual_b3: number | null
+          preco_fixado_b3: number | null
+          relatorio_id: string
+          resultado: number | null
+          resultado_abate: number | null
+          resultado_total: number | null
+          rolagem_1: number | null
+          rolagem_2: number | null
+          rolagem_3: number | null
+          safra: number
+        }
+        ComputedFields: never
+        Insert: {
+          animais_abatidos?: number | null
+          animais_em_aberto?: number | null
+          animais_plan_compra?: number | null
+          animais_plan_recria?: number | null
+          animais_planejado?: number | null
+          arrobas_abatidas?: number | null
+          arrobas_em_aberto?: number | null
+          arrobas_plan_compra?: number | null
+          arrobas_plan_recria?: number | null
+          arrobas_planejado?: number | null
+          arrobas_protegidas?: number | null
+          id?: string
+          mes: string
+          mtm?: number | null
+          pct_em_aberto?: number | null
+          pct_travado?: number | null
+          preco_atual_b3?: number | null
+          preco_fixado_b3?: number | null
+          relatorio_id: string
+          resultado?: number | null
+          resultado_abate?: number | null
+          resultado_total?: number | null
+          rolagem_1?: number | null
+          rolagem_2?: number | null
+          rolagem_3?: number | null
+          safra: number
+        }
+        Update: {
+          animais_abatidos?: number | null
+          animais_em_aberto?: number | null
+          animais_plan_compra?: number | null
+          animais_plan_recria?: number | null
+          animais_planejado?: number | null
+          arrobas_abatidas?: number | null
+          arrobas_em_aberto?: number | null
+          arrobas_plan_compra?: number | null
+          arrobas_plan_recria?: number | null
+          arrobas_planejado?: number | null
+          arrobas_protegidas?: number | null
+          id?: string
+          mes?: string
+          mtm?: number | null
+          pct_em_aberto?: number | null
+          pct_travado?: number | null
+          preco_atual_b3?: number | null
+          preco_fixado_b3?: number | null
+          relatorio_id?: string
+          resultado?: number | null
+          resultado_abate?: number | null
+          resultado_total?: number | null
+          rolagem_1?: number | null
+          rolagem_2?: number | null
+          rolagem_3?: number | null
+          safra?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hedge_boi_posicao_relatorio_id_fkey"
+            columns: ["relatorio_id"]
+            isOneToOne: false
+            referencedRelation: "hedge_relatorios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hedge_boi_vencimentos: {
+        Row: {
+          contratos: number | null
+          id: string
+          preco_medio: number | null
+          relatorio_id: string
+          vencimento: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          contratos?: number | null
+          id?: string
+          preco_medio?: number | null
+          relatorio_id: string
+          vencimento?: string | null
+        }
+        Update: {
+          contratos?: number | null
+          id?: string
+          preco_medio?: number | null
+          relatorio_id?: string
+          vencimento?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hedge_boi_vencimentos_relatorio_id_fkey"
+            columns: ["relatorio_id"]
+            isOneToOne: false
+            referencedRelation: "hedge_relatorios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hedge_fluxo_recursos: {
+        Row: {
+          ano: number | null
+          envio: number | null
+          id: string
+          relatorio_id: string
+          resgate: number | null
+          saldo: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          ano?: number | null
+          envio?: number | null
+          id?: string
+          relatorio_id: string
+          resgate?: number | null
+          saldo?: number | null
+        }
+        Update: {
+          ano?: number | null
+          envio?: number | null
+          id?: string
+          relatorio_id?: string
+          resgate?: number | null
+          saldo?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hedge_fluxo_recursos_relatorio_id_fkey"
+            columns: ["relatorio_id"]
+            isOneToOne: false
+            referencedRelation: "hedge_relatorios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      hedge_relatorios: {
+        Row: {
+          arquivo_nome: string | null
+          arquivo_path: string | null
+          competencia: string
+          id: string
+          importado_em: string
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo_nome?: string | null
+          arquivo_path?: string | null
+          competencia: string
+          id?: string
+          importado_em?: string
+        }
+        Update: {
+          arquivo_nome?: string | null
+          arquivo_path?: string | null
+          competencia?: string
+          id?: string
+          importado_em?: string
+        }
+        Relationships: []
+      }
+      hedge_resultado_mensal: {
+        Row: {
+          id: string
+          mes: string | null
+          relatorio_id: string
+          resultado_boi: number | null
+          resultado_milho: number | null
+          resultado_soja: number | null
+          resultado_total: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          mes?: string | null
+          relatorio_id: string
+          resultado_boi?: number | null
+          resultado_milho?: number | null
+          resultado_soja?: number | null
+          resultado_total?: number | null
+        }
+        Update: {
+          id?: string
+          mes?: string | null
+          relatorio_id?: string
+          resultado_boi?: number | null
+          resultado_milho?: number | null
+          resultado_soja?: number | null
+          resultado_total?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "hedge_resultado_mensal_relatorio_id_fkey"
+            columns: ["relatorio_id"]
+            isOneToOne: false
+            referencedRelation: "hedge_relatorios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       importacoes: {
         Row: {
           arquivo: string
@@ -816,6 +1225,16 @@ export type Database = {
       importar_estoque_bovinos: {
         Args: { p_arquivo: string; p_linhas: Json }
         Returns: number
+      }
+      importar_relatorio_hedge: {
+        Args: {
+          p_arquivo_nome: string
+          p_arquivo_path: string
+          p_competencia: string
+          p_dados: Json
+          p_substituir?: boolean
+        }
+        Returns: string
       }
       pendencias_contas: {
         Args: Record<PropertyKey, never>

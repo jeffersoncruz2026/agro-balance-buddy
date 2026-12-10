@@ -19,9 +19,11 @@ import { Route as AuthenticatedAnaliseDespesasAdmRouteImport } from './routes/_a
 import { Route as AuthenticatedBalanceteGerencialRouteImport } from './routes/_authenticated/balancete-gerencial'
 import { Route as AuthenticatedBpDreRouteImport } from './routes/_authenticated/bp-dre'
 import { Route as AuthenticatedComparativoRouteImport } from './routes/_authenticated/comparativo'
+import { Route as AuthenticatedHedgeRouteImport } from './routes/_authenticated/hedge'
 import { Route as AuthenticatedPerformanceRentabilidadeRouteImport } from './routes/_authenticated/performance-rentabilidade'
 import { Route as AuthenticatedResultadoFinanceiroRouteImport } from './routes/_authenticated/resultado-financeiro'
 import { Route as ApiChatBalanceteRouteImport } from './routes/api/chat-balancete'
+import { Route as ApiHedgeExtrairRouteImport } from './routes/api/hedge-extrair'
 import { Route as AuthenticatedAdminAjustesRouteImport } from './routes/_authenticated/_admin/ajustes'
 import { Route as AuthenticatedAdminBalanceteRouteImport } from './routes/_authenticated/_admin/balancete'
 import { Route as AuthenticatedAdminBpDreDeparaRouteImport } from './routes/_authenticated/_admin/bp-dre-depara'
@@ -85,6 +87,11 @@ const AuthenticatedComparativoRoute =
     path: '/comparativo',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedHedgeRoute = AuthenticatedHedgeRouteImport.update({
+  id: '/hedge',
+  path: '/hedge',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPerformanceRentabilidadeRoute =
   AuthenticatedPerformanceRentabilidadeRouteImport.update({
     id: '/performance-rentabilidade',
@@ -100,6 +107,11 @@ const AuthenticatedResultadoFinanceiroRoute =
 const ApiChatBalanceteRoute = ApiChatBalanceteRouteImport.update({
   id: '/api/chat-balancete',
   path: '/api/chat-balancete',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHedgeExtrairRoute = ApiHedgeExtrairRouteImport.update({
+  id: '/api/hedge-extrair',
+  path: '/api/hedge-extrair',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedAdminAjustesRoute =
@@ -178,9 +190,11 @@ export interface FileRoutesByFullPath {
   '/balancete-gerencial': typeof AuthenticatedBalanceteGerencialRoute
   '/bp-dre': typeof AuthenticatedBpDreRoute
   '/comparativo': typeof AuthenticatedComparativoRoute
+  '/hedge': typeof AuthenticatedHedgeRoute
   '/performance-rentabilidade': typeof AuthenticatedPerformanceRentabilidadeRoute
   '/resultado-financeiro': typeof AuthenticatedResultadoFinanceiroRoute
   '/api/chat-balancete': typeof ApiChatBalanceteRoute
+  '/api/hedge-extrair': typeof ApiHedgeExtrairRoute
   '/ajustes': typeof AuthenticatedAdminAjustesRoute
   '/balancete': typeof AuthenticatedAdminBalanceteRoute
   '/bp-dre-depara': typeof AuthenticatedAdminBpDreDeparaRoute
@@ -202,9 +216,11 @@ export interface FileRoutesByTo {
   '/balancete-gerencial': typeof AuthenticatedBalanceteGerencialRoute
   '/bp-dre': typeof AuthenticatedBpDreRoute
   '/comparativo': typeof AuthenticatedComparativoRoute
+  '/hedge': typeof AuthenticatedHedgeRoute
   '/performance-rentabilidade': typeof AuthenticatedPerformanceRentabilidadeRoute
   '/resultado-financeiro': typeof AuthenticatedResultadoFinanceiroRoute
   '/api/chat-balancete': typeof ApiChatBalanceteRoute
+  '/api/hedge-extrair': typeof ApiHedgeExtrairRoute
   '/ajustes': typeof AuthenticatedAdminAjustesRoute
   '/balancete': typeof AuthenticatedAdminBalanceteRoute
   '/bp-dre-depara': typeof AuthenticatedAdminBpDreDeparaRoute
@@ -229,9 +245,11 @@ export interface FileRoutesById {
   '/_authenticated/balancete-gerencial': typeof AuthenticatedBalanceteGerencialRoute
   '/_authenticated/bp-dre': typeof AuthenticatedBpDreRoute
   '/_authenticated/comparativo': typeof AuthenticatedComparativoRoute
+  '/_authenticated/hedge': typeof AuthenticatedHedgeRoute
   '/_authenticated/performance-rentabilidade': typeof AuthenticatedPerformanceRentabilidadeRoute
   '/_authenticated/resultado-financeiro': typeof AuthenticatedResultadoFinanceiroRoute
   '/api/chat-balancete': typeof ApiChatBalanceteRoute
+  '/api/hedge-extrair': typeof ApiHedgeExtrairRoute
   '/_authenticated/_admin/ajustes': typeof AuthenticatedAdminAjustesRoute
   '/_authenticated/_admin/balancete': typeof AuthenticatedAdminBalanceteRoute
   '/_authenticated/_admin/bp-dre-depara': typeof AuthenticatedAdminBpDreDeparaRoute
@@ -255,9 +273,11 @@ export interface FileRouteTypes {
     | '/balancete-gerencial'
     | '/bp-dre'
     | '/comparativo'
+    | '/hedge'
     | '/performance-rentabilidade'
     | '/resultado-financeiro'
     | '/api/chat-balancete'
+    | '/api/hedge-extrair'
     | '/ajustes'
     | '/balancete'
     | '/bp-dre-depara'
@@ -279,9 +299,11 @@ export interface FileRouteTypes {
     | '/balancete-gerencial'
     | '/bp-dre'
     | '/comparativo'
+    | '/hedge'
     | '/performance-rentabilidade'
     | '/resultado-financeiro'
     | '/api/chat-balancete'
+    | '/api/hedge-extrair'
     | '/ajustes'
     | '/balancete'
     | '/bp-dre-depara'
@@ -305,9 +327,11 @@ export interface FileRouteTypes {
     | '/_authenticated/balancete-gerencial'
     | '/_authenticated/bp-dre'
     | '/_authenticated/comparativo'
+    | '/_authenticated/hedge'
     | '/_authenticated/performance-rentabilidade'
     | '/_authenticated/resultado-financeiro'
     | '/api/chat-balancete'
+    | '/api/hedge-extrair'
     | '/_authenticated/_admin/ajustes'
     | '/_authenticated/_admin/balancete'
     | '/_authenticated/_admin/bp-dre-depara'
@@ -328,6 +352,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   EstoqueBovinosRoute: typeof EstoqueBovinosRoute
   ApiChatBalanceteRoute: typeof ApiChatBalanceteRoute
+  ApiHedgeExtrairRoute: typeof ApiHedgeExtrairRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -402,6 +427,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedComparativoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/hedge': {
+      id: '/_authenticated/hedge'
+      path: '/hedge'
+      fullPath: '/hedge'
+      preLoaderRoute: typeof AuthenticatedHedgeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/performance-rentabilidade': {
       id: '/_authenticated/performance-rentabilidade'
       path: '/performance-rentabilidade'
@@ -421,6 +453,13 @@ declare module '@tanstack/react-router' {
       path: '/api/chat-balancete'
       fullPath: '/api/chat-balancete'
       preLoaderRoute: typeof ApiChatBalanceteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/hedge-extrair': {
+      id: '/api/hedge-extrair'
+      path: '/api/hedge-extrair'
+      fullPath: '/api/hedge-extrair'
+      preLoaderRoute: typeof ApiHedgeExtrairRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/_admin/ajustes': {
@@ -544,6 +583,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBalanceteGerencialRoute: typeof AuthenticatedBalanceteGerencialRoute
   AuthenticatedBpDreRoute: typeof AuthenticatedBpDreRoute
   AuthenticatedComparativoRoute: typeof AuthenticatedComparativoRoute
+  AuthenticatedHedgeRoute: typeof AuthenticatedHedgeRoute
   AuthenticatedPerformanceRentabilidadeRoute: typeof AuthenticatedPerformanceRentabilidadeRoute
   AuthenticatedResultadoFinanceiroRoute: typeof AuthenticatedResultadoFinanceiroRoute
 }
@@ -554,6 +594,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBalanceteGerencialRoute: AuthenticatedBalanceteGerencialRoute,
   AuthenticatedBpDreRoute: AuthenticatedBpDreRoute,
   AuthenticatedComparativoRoute: AuthenticatedComparativoRoute,
+  AuthenticatedHedgeRoute: AuthenticatedHedgeRoute,
   AuthenticatedPerformanceRentabilidadeRoute:
     AuthenticatedPerformanceRentabilidadeRoute,
   AuthenticatedResultadoFinanceiroRoute: AuthenticatedResultadoFinanceiroRoute,
@@ -569,6 +610,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   EstoqueBovinosRoute: EstoqueBovinosRoute,
   ApiChatBalanceteRoute: ApiChatBalanceteRoute,
+  ApiHedgeExtrairRoute: ApiHedgeExtrairRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

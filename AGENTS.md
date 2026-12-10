@@ -20,3 +20,7 @@
 - Breeding stock (matrizes, reprodutores, touros in Pasto) is stored net of accumulated depreciation: the workbook parser subtracts the paired depreciation block's closing balance and keeps `depreciacao_acumulada`/`depreciacao_mes` alongside; all totals read the net `valor_contabil`, so gross is always net + accumulated. Keeps stock aligned with the ledger without a second valuation path.
 
 - Keep device adaptation in AppLayout and the shared report styles, with `report-filters` for filter rows; contain wide financial tables in their own horizontal scroll areas and retain print layouts and accounting alignment. This prevents page-wide overflow without changing report data.
+
+- Hedge reports are extracted from the PDF by the AI Gateway SDK in `src/lib/hedge-extracao.server.ts`, streamed through `/api/hedge-extrair` with keep-alive lines, and saved by the atomic security-invoker `importar_relatorio_hedge` RPC; the field list in `src/lib/hedge.ts` drives the JSON schema, the preview grid and the import payload, so all three stay in sync and long reads do not time out.
+- Keep every Hedge indicator, check and formatter in `src/lib/hedge.ts` and reuse it in cards, tables, charts and tests; hedge tables and the PDF bucket are readable and writable only by approved users, never anonymously.
+- Tests under `src/lib/*.test.ts` use `node:test` and run with `bun test`; vitest is not installed.

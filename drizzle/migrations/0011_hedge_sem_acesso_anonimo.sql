@@ -1,0 +1,1 @@
+REVOKE ALL ON public.hedge_relatorios, public.hedge_boi_posicao, public.hedge_boi_abates, public.hedge_boi_estrategias, public.hedge_boi_vencimentos, public.hedge_agricola, public.hedge_resultado_mensal, public.hedge_fluxo_recursos FROM anon, PUBLIC;

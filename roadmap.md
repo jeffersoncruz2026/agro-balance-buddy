@@ -32,3 +32,11 @@
 
 - [x] Adaptar estrutura compartilhada, filtros, tabelas e janelas para telas menores.
 - [x] Conferir os sete relatórios com dados em larguras de desktop, notebook, Android e iPhone (simulação), incluindo filtros, detalhes e rolagem.
+
+# Hedge
+
+- [x] Criar armazenamento do histórico de relatórios e do PDF original.
+- [x] Criar leitura do PDF por IA com prévia editável, checagens e substituição.
+- [x] Criar guia com Visão Geral, Pecuária, Agricultura, Fluxo de Recursos e Evolução.
+- [x] Conferir a leitura com o PDF real de novembro/2026 e os números do documento.
+- [ ] Conferir a aba Evolução com dados reais: aparece só a partir do segundo relatório importado; aguarda o PDF de outro mês.
