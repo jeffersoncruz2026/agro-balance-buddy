@@ -29,6 +29,10 @@ export const Route = createFileRoute("/_authenticated/_admin/desp-adm")({
   head: () => ({
     meta: [
       { title: "Despesas Administrativas | Balancete Gerencial" },
+      { property: "og:title", content: "Despesas Administrativas | Balancete Gerencial" },
+      { property: "og:description", content: "Evolução mensal e composição das despesas administrativas por centro de custo e rubrica." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content:

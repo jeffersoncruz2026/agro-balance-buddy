@@ -39,6 +39,10 @@ export const Route = createFileRoute("/_authenticated/resultado-financeiro")({
   head: () => ({
     meta: [
       { title: "Abertura Resultado Financeiro | Balancete Gerencial" },
+      { property: "og:title", content: "Abertura Resultado Financeiro | Balancete Gerencial" },
+      { property: "og:description", content: "Receitas e despesas financeiras por natureza, com ajustes gerenciais reconciliados." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content:

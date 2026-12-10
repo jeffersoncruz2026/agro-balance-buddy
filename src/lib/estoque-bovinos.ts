@@ -17,7 +17,7 @@ export function mesAnteriorEstoque(competencia: string) {
 }
 export function tituloCategoria(nome: string) {
   return nome.toLocaleLowerCase("pt-BR").replace(/(^|\s)(\p{L})/gu, (match) => match.toLocaleUpperCase("pt-BR"))
-    .replace(/\b(Até|De|A|Em|E|Anos?|Meses)\b/g, (match) => match.toLowerCase());
+    .replace(/(?<=\s)(Até|De|A|Em|E|Anos?|Meses)(?=\s|$)/g, (match) => match.toLowerCase());
 }
 export function resumoEstoque(linhas: EstoqueLinha[]) {
   const quantidade = linhas.reduce((s, l) => s + l.quantidade, 0);

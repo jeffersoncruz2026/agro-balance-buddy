@@ -59,6 +59,10 @@ export const Route = createFileRoute("/_authenticated/analise-despesas-adm")({
   head: () => ({
     meta: [
       { title: "Análise Despesas ADM | Balancete Gerencial" },
+      { property: "og:title", content: "Análise Despesas ADM | Balancete Gerencial" },
+      { property: "og:description", content: "Análise executiva das despesas administrativas, variação mensal e acumulado por safra." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       {
         name: "description",
         content:

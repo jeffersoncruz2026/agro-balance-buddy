@@ -7,7 +7,14 @@ import { Button } from "@/components/ui/button";
 export const Route = createFileRoute("/aguardando-aprovacao")({
   ssr: false,
   head: () => ({
-    meta: [{ title: "Aguardando aprovação | Balancete Gerencial" }],
+    meta: [
+      { title: "Aguardando aprovação | Balancete Gerencial" },
+      { name: "description", content: "Acompanhe a aprovação do seu acesso aos relatórios do Balancete Gerencial." },
+      { property: "og:title", content: "Aguardando aprovação | Balancete Gerencial" },
+      { property: "og:description", content: "Status de aprovação de acesso ao Balancete Gerencial." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
   component: AguardandoAprovacao,
 });

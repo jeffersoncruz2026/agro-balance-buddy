@@ -9,7 +9,14 @@ import { Badge } from "@/components/ui/badge";
 
 export const Route = createFileRoute("/_authenticated/_admin/controle-usuarios")({
   head: () => ({
-    meta: [{ title: "Controle de Usuários | Balancete Gerencial" }],
+    meta: [
+      { title: "Controle de Usuários | Balancete Gerencial" },
+      { name: "description", content: "Aprovação de cadastros e controle de acesso ao Balancete Gerencial." },
+      { property: "og:title", content: "Controle de Usuários | Balancete Gerencial" },
+      { property: "og:description", content: "Gestão de cadastros e aprovações de acesso ao Balancete Gerencial." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
   }),
   component: ControleUsuarios,
 });
