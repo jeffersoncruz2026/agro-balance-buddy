@@ -323,6 +323,7 @@ export type Database = {
           ordem: number
           quantidade: number
           regime: string
+          sexo: string | null
           valor_contabil: number
           valor_por_cabeca: number
         }
@@ -337,6 +338,7 @@ export type Database = {
           ordem?: number
           quantidade?: number
           regime: string
+          sexo?: string | null
           valor_contabil?: number
           valor_por_cabeca?: number
         }
@@ -350,6 +352,7 @@ export type Database = {
           ordem?: number
           quantidade?: number
           regime?: string
+          sexo?: string | null
           valor_contabil?: number
           valor_por_cabeca?: number
         }

@@ -57,6 +57,13 @@
       "when": 1796923328813,
       "tag": "0007_estoque_consulta_publica",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796924418445,
+      "tag": "0008_estoque_grupos_pasto",
+      "breakpoints": true
     }
   ]
 }

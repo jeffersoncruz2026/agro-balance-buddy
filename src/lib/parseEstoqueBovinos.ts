@@ -5,10 +5,20 @@
 import * as XLSX from "xlsx";
 
 export type Regime = "PASTO" | "CONFINAMENTO";
+export type Sexo = "MACHO" | "FEMEA";
+
+export function sexoDaCategoria(categoria: string): Sexo | null {
+  const c = categoria.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  if (/\b(MATRIZ|MATRIZES|REPRODUTOR|REPRODUTORES|TOUROS?)\b/.test(c)) return null;
+  if (/\b(BEZERRAS?|NOVILHAS?)\b/.test(c)) return "FEMEA";
+  if (/\b(BEZERROS?|NOVILHOS?|GARROTES?|BOIS)\b/.test(c)) return "MACHO";
+  return null;
+}
 
 export interface EstoqueLinha {
   competencia: string;      // "AAAA-MM-01"
   regime: Regime;
+  sexo: Sexo | null;
   categoria: string;        // ex.: MATRIZES, BEZERROS ATÉ 1 ANO, BOVINOS EM CONFINAMENTO
   codigoConta: string | null;
   ordem: number;            // ordem da categoria na planilha (para exibir na mesma sequência)
@@ -63,6 +73,7 @@ function parseGuia(rows: unknown[][], competencia: string, regime: Regime): Esto
     }
     // blocos "... DEPRECIAÇÃO NORMAL" não são estoque de animais
     if (!categoria || /DEPRECIA/i.test(semAcento(categoria))) continue;
+    categoria = categoria.replace(/DE 24 A 36 MESES/i, "DE 25 A 36 MESES");
 
     // linhas de movimento até a primeira linha sem histórico (coluna B)
     const linhas: unknown[][] = [];
@@ -80,6 +91,7 @@ function parseGuia(rows: unknown[][], competencia: string, regime: Regime): Esto
     out.push({
       competencia,
       regime,
+      sexo: regime === "PASTO" ? sexoDaCategoria(categoria) : null,
       categoria,
       codigoConta: codigo,
       ordem: out.length + 1,

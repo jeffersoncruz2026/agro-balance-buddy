@@ -21,3 +21,9 @@
 - [x] Liberar somente a leitura dos saldos para visitantes.
 - [x] Remover a exigência de login na guia preservando as importações protegidas.
 - [x] Testar consulta, filtros e Excel sem sessão.
+
+# Estoque — grupos do Pasto
+
+- [x] Classificar histórico e novas importações por sexo e normalizar faixas de idade.
+- [x] Acrescentar cartões, filtro, subtotais, Excel, gráfico e prévia por grupo.
+- [x] Testar regras, planilha real, consulta pública e totais de novembro/2026.

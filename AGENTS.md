@@ -14,3 +14,5 @@
 - Internal management reads require approved registration; administrative writes also require the database admin role, while stock writes remain available to approved users. Keep intentional public report reads separate and exclude adjustment author identifiers and emails from anonymous grants.
 
 - Stock balances are an intentional public read-only report; expose only balance columns to anonymous users, keep the page outside the authenticated layout, and preserve approved-user-only stock writes. This allows password-free consultation without opening imports or source-file metadata.
+
+- Keep livestock sex classification and pasture-group aggregation in the shared stock modules; imports, summaries, charts and exports must use the same weighted totals to prevent inconsistent balances.

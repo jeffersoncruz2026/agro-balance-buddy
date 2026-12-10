@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as XLSX from "xlsx";
-import { identificarGuia, parseEstoqueBovinos } from "./parseEstoqueBovinos";
-import { mesAnteriorEstoque, resumoEstoque, prepararImportacaoEstoque, variacaoEstoque } from "./estoque-bovinos";
+import { identificarGuia, parseEstoqueBovinos, sexoDaCategoria } from "./parseEstoqueBovinos";
+import { mesAnteriorEstoque, resumoEstoque, prepararImportacaoEstoque, variacaoEstoque, grupoDoPasto, filtrarGrupoPasto } from "./estoque-bovinos";
 
 function categoria(nome: string, qtd: number, valor: number): unknown[][] {
   return [[nome], [600138], ["DATA", "HISTORICO"], [null, "SALDO INICIAL", null, null, 1, null, null, null, 100], [null, "SALDO FINAL", null, null, qtd, null, null, null, valor], [null, "CUSTO APROPRIADO", null, null, 9999, null, null, null, 999999], []];
@@ -46,10 +46,41 @@ test("totais de novembro/2026 combinam Pasto e Confinamento com média ponderada
 });
 test("prepara o upsert com competência, regime e categoria preservados", () => {
   const linhas = arquivo({ "Novembro 2026": categoria("MATRIZES", 1797, 5214809.46) });
-  assert.deepEqual(prepararImportacaoEstoque(linhas)[0], { competencia: "2026-11-01", regime: "PASTO", categoria: "MATRIZES", codigo_conta: "600138", ordem: 1, quantidade: 1797, valor_por_cabeca: 2901.95, valor_contabil: 5214809.46 });
+  assert.deepEqual(prepararImportacaoEstoque(linhas)[0], { competencia: "2026-11-01", regime: "PASTO", categoria: "MATRIZES", sexo: null, codigo_conta: "600138", ordem: 1, quantidade: 1797, valor_por_cabeca: 2901.95, valor_contabil: 5214809.46 });
 });
 test("compara somente mês anterior civil e não calcula variação sem base", () => {
   assert.equal(mesAnteriorEstoque("2026-01-01"), "2025-12-01");
   assert.equal(mesAnteriorEstoque("2025-04-01"), "2025-03-01");
   assert.equal(variacaoEstoque(110, 100), 10); assert.equal(variacaoEstoque(100, 0), null);
+});
+test("classifica bezerros, novilhos, garrotes e bois como machos em todas as idades", () => {
+  for (const nome of ["BEZERROS ATÉ 1 ANO", "BEZERROS DE 1 A 2 ANOS", "NOVILHOS + 36 MESES", "GARROTES", "BOIS"]) assert.equal(sexoDaCategoria(nome), "MACHO");
+});
+test("classifica bezerras e novilhas como fêmeas em todas as idades", () => {
+  for (const nome of ["BEZERRAS ATÉ 1 ANO", "BEZERRAS DE 7 A 12 MESES", "NOVILHAS DE 25 A 36 MESES"]) assert.equal(sexoDaCategoria(nome), "FEMEA");
+});
+test("matrizes, reprodutores e touros ficam no grupo próprio e continuam no Pasto", () => {
+  const linhas = arquivo({ "Novembro 2026": [...categoria("MATRIZES", 1797, 5214809.46), ...categoria("REPRODUTORES", 141, 1214145.43), ...categoria("TOUROS", 0, 0)] });
+  assert.ok(linhas.every(l => l.sexo === null && grupoDoPasto(l) === "MATRIZES"));
+  const total = resumoEstoque(linhas); assert.equal(total.quantidade, 1938); assert.equal(total.valor, 6428954.89); assert.equal(Number(total.media.toFixed(2)), 3317.31);
+});
+test("confinamento não é separado por sexo nem afetado pelo filtro de grupo do Pasto", () => {
+  const linhas = arquivo({ "Novembro 2026 CONF": categoria("NOVILHOS", 14246, 91717493.61) });
+  assert.equal(linhas[0]?.sexo, null); assert.equal(linhas[0] ? grupoDoPasto(linhas[0]) : "ausente", null);
+  assert.equal(resumoEstoque(filtrarGrupoPasto(linhas, "FEMEA")).quantidade, 14246);
+});
+test("normaliza 24 a 36 meses para 25 a 36 meses na categoria e no upsert", () => {
+  const linhas = arquivo({ "Novembro 2026": categoria("NOVILHAS DE 24 A 36 MESES", 20, 50000) });
+  assert.equal(linhas[0]?.categoria, "NOVILHAS DE 25 A 36 MESES"); assert.equal(prepararImportacaoEstoque(linhas)[0]?.sexo, "FEMEA");
+});
+test("custo por cabeça dos grupos é ponderado pela quantidade e não pela média de categorias", () => {
+  const linhas = arquivo({ "Novembro 2026": [...categoria("BEZERROS ATÉ 1 ANO", 10, 10000), ...categoria("NOVILHOS + 36 MESES", 30, 90000)] });
+  assert.equal(resumoEstoque(linhas).media, 2500); assert.notEqual(resumoEstoque(linhas).media, 2000);
+});
+test("novembro/2026 mantém os totais dos três grupos e o total do Pasto", () => {
+  const linhas = arquivo({ "Novembro 2026": [...categoria("NOVILHOS", 16272, 77006572.10), ...categoria("NOVILHAS", 4508, 15931110.15), ...categoria("MATRIZES", 1938, 6428954.89)] });
+  const machos = resumoEstoque(filtrarGrupoPasto(linhas, "MACHO")); const femeas = resumoEstoque(filtrarGrupoPasto(linhas, "FEMEA"));
+  assert.equal(machos.quantidade, 16272); assert.equal(machos.valor, 77006572.10); assert.equal(Number(machos.media.toFixed(2)), 4732.46);
+  assert.equal(femeas.quantidade, 4508); assert.equal(femeas.valor, 15931110.15); assert.equal(Number(femeas.media.toFixed(2)), 3533.96);
+  assert.equal(resumoEstoque(linhas).quantidade, 22718); assert.equal(resumoEstoque(linhas).valor, 99366637.14);
 });

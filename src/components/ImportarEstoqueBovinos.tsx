@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { parseEstoqueBovinos, type EstoqueLinha } from "@/lib/parseEstoqueBovinos";
-import { mesesEstoque, mesEstoque, resumoEstoque, moedaEstoque, quantidadeEstoque, prepararImportacaoEstoque, REGIMES, nomeRegime } from "@/lib/estoque-bovinos";
+import { mesesEstoque, mesEstoque, resumoEstoque, moedaEstoque, quantidadeEstoque, prepararImportacaoEstoque, REGIMES, nomeRegime, GRUPOS_PASTO, grupoDoPasto, nomeGrupoPasto } from "@/lib/estoque-bovinos";
 
 export function ImportarEstoqueBovinos({ linhas, onImportado }: { linhas: EstoqueLinha[]; onImportado: (mes: string) => void }) {
   const [aberto, setAberto] = useState(false);
@@ -75,12 +75,16 @@ export function ImportarEstoqueBovinos({ linhas, onImportado }: { linhas: Estoqu
           <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-sm font-semibold">Prévia · {meses.length} meses</h3><span className="text-xs text-muted-foreground">{previa.length} saldos por categoria</span></div>
           {meses.some(m => existentes.includes(m)) && <p className="rounded-md bg-accent p-3 text-sm text-accent-foreground">Os meses marcados como “Substituir” terão os saldos dos regimes enviados substituídos, inclusive categorias removidas da planilha.</p>}
           <div className="max-h-72 overflow-auto rounded-md border border-border">
-            <table className="w-full min-w-[570px] text-sm">
-              <thead className="sticky top-0 bg-muted text-xs"><tr><th className="p-3 text-left">Mês</th><th className="p-3 text-left">Regime</th><th className="p-3 text-right">Cabeças</th><th className="p-3 text-right">Valor contábil</th><th className="p-3 text-left">Situação</th></tr></thead>
+            <table className="w-full min-w-[740px] text-sm">
+              <thead className="sticky top-0 bg-muted text-xs"><tr><th className="p-3 text-left">Mês</th><th className="p-3 text-left">Regime</th><th className="p-3 text-right">Cabeças</th><th className="p-3 text-right">Valor contábil</th><th className="p-3 text-right">Custo/cabeça</th><th className="p-3 text-left">Situação</th></tr></thead>
               <tbody>{meses.flatMap(m => REGIMES.map(regime => {
                 const saldos = previa.filter(l => l.competencia === m && l.regime === regime);
                 const total = resumoEstoque(saldos);
-                return <tr key={`${m}-${regime}`} className="border-t border-border"><td className="p-3 whitespace-nowrap">{mesEstoque(m)}</td><td className="p-3">{nomeRegime(regime)}</td><td className="p-3 text-right tabular-nums">{saldos.length ? quantidadeEstoque(total.quantidade) : "—"}</td><td className="p-3 text-right whitespace-nowrap tabular-nums">{saldos.length ? moedaEstoque(total.valor) : "—"}</td><td className="p-3 text-xs">{!saldos.length ? "Sem guia" : existentes.includes(m) ? "Substituir" : "Novo"}</td></tr>;
+                const principal = <tr key={`${m}-${regime}`} className="border-t border-border"><td className="p-3 whitespace-nowrap">{mesEstoque(m)}</td><td className="p-3">{nomeRegime(regime)}</td><td className="p-3 text-right tabular-nums">{saldos.length ? quantidadeEstoque(total.quantidade) : "—"}</td><td className="p-3 text-right whitespace-nowrap tabular-nums">{saldos.length ? moedaEstoque(total.valor) : "—"}</td><td className="p-3 text-right whitespace-nowrap tabular-nums">{saldos.length ? moedaEstoque(total.media) : "—"}</td><td className="p-3 text-xs">{!saldos.length ? "Sem guia" : existentes.includes(m) ? "Substituir" : "Novo"}</td></tr>;
+                return [principal, ...(regime === "PASTO" && saldos.length ? GRUPOS_PASTO.map(grupo => {
+                  const saldo = resumoEstoque(saldos.filter(l => grupoDoPasto(l) === grupo));
+                  return <tr key={`${m}-${grupo}`} className="border-t border-border bg-muted/30 text-xs"><td className="p-3" /><td className="p-3">{nomeGrupoPasto(grupo)}</td><td className="p-3 text-right tabular-nums">{quantidadeEstoque(saldo.quantidade)}</td><td className="p-3 text-right whitespace-nowrap tabular-nums">{moedaEstoque(saldo.valor)}</td><td className="p-3 text-right whitespace-nowrap tabular-nums">{moedaEstoque(saldo.media)}</td><td className="p-3" /></tr>;
+                }) : [])];
               }))}</tbody>
             </table>
           </div>

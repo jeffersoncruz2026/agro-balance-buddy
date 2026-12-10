@@ -2,6 +2,18 @@ import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { EstoqueLinha, Regime } from "./parseEstoqueBovinos";
 
+export const GRUPOS_PASTO = ["MACHO", "FEMEA", "MATRIZES"] as const;
+export type GrupoPasto = typeof GRUPOS_PASTO[number];
+export const nomeGrupoPasto = (grupo: GrupoPasto) => grupo === "MACHO" ? "Machos" : grupo === "FEMEA" ? "Fêmeas" : "Matrizes e Reprodutores";
+export function grupoDoPasto(linha: EstoqueLinha): GrupoPasto | null {
+  if (linha.regime !== "PASTO") return null;
+  if (linha.sexo) return linha.sexo;
+  return /\b(MATRIZ|MATRIZES|REPRODUTOR|REPRODUTORES|TOUROS?)\b/i.test(linha.categoria) ? "MATRIZES" : null;
+}
+export function filtrarGrupoPasto(linhas: EstoqueLinha[], grupo: GrupoPasto | "TODOS") {
+  return linhas.filter(l => grupo === "TODOS" || l.regime !== "PASTO" || grupoDoPasto(l) === grupo);
+}
+
 export const REGIMES: Regime[] = ["PASTO", "CONFINAMENTO"];
 export const nomeRegime = (regime: Regime) => regime === "PASTO" ? "Pasto" : "Confinamento";
 export const moedaEstoque = (valor: number) => valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -32,7 +44,7 @@ export function mesesEstoque(linhas: EstoqueLinha[]) {
 }
 export function prepararImportacaoEstoque(linhas: EstoqueLinha[]) {
   return linhas.map(l => ({ competencia: l.competencia, regime: l.regime, categoria: l.categoria,
-    codigo_conta: l.codigoConta, ordem: l.ordem, quantidade: l.quantidade,
+    codigo_conta: l.codigoConta, sexo: l.sexo, ordem: l.ordem, quantidade: l.quantidade,
     valor_por_cabeca: l.valorPorCabeca, valor_contabil: l.valorContabil }));
 }
 export const estoqueQueryOptions = () => queryOptions({
@@ -41,11 +53,11 @@ export const estoqueQueryOptions = () => queryOptions({
     const linhas: EstoqueLinha[] = [];
     for (let inicio = 0; ; inicio += 1000) {
       const { data, error } = await supabase.from("estoque_bovinos")
-        .select("competencia,regime,categoria,codigo_conta,ordem,quantidade,valor_por_cabeca,valor_contabil")
+        .select("competencia,regime,categoria,sexo,codigo_conta,ordem,quantidade,valor_por_cabeca,valor_contabil")
         .order("competencia", { ascending: false }).order("regime").order("ordem").order("categoria").range(inicio, inicio + 999);
       if (error) throw new Error("Não foi possível carregar o estoque. Tente novamente.");
       for (const l of data ?? []) linhas.push({ competencia: l.competencia, regime: l.regime as Regime,
-        categoria: l.categoria, codigoConta: l.codigo_conta, ordem: l.ordem, quantidade: l.quantidade,
+        categoria: l.categoria, sexo: l.sexo === "MACHO" || l.sexo === "FEMEA" ? l.sexo : null, codigoConta: l.codigo_conta, ordem: l.ordem, quantidade: l.quantidade,
         valorPorCabeca: Number(l.valor_por_cabeca), valorContabil: Number(l.valor_contabil) });
       if (!data || data.length < 1000) break;
     }
