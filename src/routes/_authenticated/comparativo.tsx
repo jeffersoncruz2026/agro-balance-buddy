@@ -79,6 +79,20 @@ function formatMargem(saldo: number, receitaLiquida: number): string {
   return p < 0 ? `(${s}%)` : `${s}%`;
 }
 
+/** Variação % do ano-safra atual contra o anterior; "-" quando não há base de comparação. */
+function formatVar(atual: number, anterior: number): string {
+  if (!anterior || Math.abs(anterior) < 0.5) return "-";
+  const p = ((atual - anterior) / Math.abs(anterior)) * 100;
+  const s = new Intl.NumberFormat("pt-BR", {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(Math.abs(p));
+  return p < 0 ? `-${s}%` : `+${s}%`;
+}
+
+/** Rótulo curto do ano-safra: 2026 → "26/27". */
+const safraCurta = (s: number) => `${String(s).slice(2)}/${String(s + 1).slice(2)}`;
+
 function Comparativo() {
   const cfg = useQuery({
     queryKey: ["configuracoes"],
@@ -106,6 +120,10 @@ function Comparativo() {
   );
   const anoCivil = (m: number) => (m >= inicioSafra ? safra : safra + 1);
   const rotuloMes = (m: number) => `${MESES[m - 1].slice(0, 3)}/${String(anoCivil(m)).slice(2)}`;
+
+  /** Ano-safra anterior ao lado do atual, nessa ordem em todas as colunas. */
+  const safras = useMemo(() => [safra - 1, safra], [safra]);
+  const mesCurto = (m: number) => (MESES[m - 1] ?? "").slice(0, 3);
 
   const mesComparado = meses[meses.length - 1];
   const mesBase = meses.length > 1 ? meses[meses.length - 2] : undefined;
@@ -142,44 +160,52 @@ function Comparativo() {
   });
 
   const ajustesQ = useQuery({
-    queryKey: ["ajustes-safra", safra],
+    queryKey: ["ajustes-safras", safra],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("ajustes")
         .select(await colunasAjustes())
-        .eq("safra_ano", safra);
+        .in("safra_ano", [safra - 1, safra]);
       if (error) throw error;
       return (data ?? []) as unknown as Ajuste[];
     },
   });
 
-  /** Valores de cada mês isolado, por atividade (linhas + TOTAL). */
+  /** Valores de cada mês isolado, por atividade (linhas + TOTAL) e ano-safra. */
   const porMes = useMemo(() => {
-    const out: { mes: number; porAtividade: Record<string, Valores> }[] = [];
+    const out: { mes: number; porAtividade: Record<string, Record<number, Valores>> }[] = [];
     for (const d of dadosQ.data ?? []) {
       const ajustes = (ajustesQ.data ?? []).filter((a) => a.mes === d.mes);
-      const rel = montarRelatorio(d.rows, [safra], {}, d.rateioAdm, d.rateioTrib, ajustes);
-      const porAtividade: Record<string, Valores> = {};
-      for (const l of rel.linhas) porAtividade[l.linha] = l.valores[safra];
-      porAtividade.TOTAL = rel.total[safra];
+      // Mesmos percentuais de rateio para os dois anos, como no Balancete Gerencial.
+      const rel = montarRelatorio(d.rows, safras, {}, d.rateioAdm, d.rateioTrib, ajustes);
+      const porAtividade: Record<string, Record<number, Valores>> = {};
+      for (const l of rel.linhas) porAtividade[l.linha] = l.valores;
+      porAtividade.TOTAL = rel.total;
       out.push({ mes: d.mes, porAtividade });
     }
     return out;
-  }, [dadosQ.data, ajustesQ.data, safra]);
+  }, [dadosQ.data, ajustesQ.data, safras]);
 
   const atividades = [...LINHAS, "TOTAL"];
-  const valor = (mesIdx: number, atividade: string, key: keyof Valores) =>
-    porMes[mesIdx]?.porAtividade[atividade]?.[key] ?? 0;
-  const acumulado = (atividade: string, key: keyof Valores) =>
-    porMes.reduce((a, m) => a + (m.porAtividade[atividade]?.[key] ?? 0), 0);
+  const valor = (mesIdx: number, atividade: string, key: keyof Valores, s: number) =>
+    porMes[mesIdx]?.porAtividade[atividade]?.[s]?.[key] ?? 0;
+  const acumulado = (atividade: string, key: keyof Valores, s: number) =>
+    porMes.reduce((a, m) => a + (m.porAtividade[atividade]?.[s]?.[key] ?? 0), 0);
 
   function exportarExcel() {
     const rows: Record<string, unknown>[] = [];
     for (const at of atividades) {
       for (const ind of INDICADORES) {
         const row: Record<string, unknown> = { Atividade: at, Indicador: ind.label };
-        porMes.forEach((m, i) => (row[rotuloMes(m.mes)] = Math.round(valor(i, at, ind.key))));
-        row.Acumulado = Math.round(acumulado(at, ind.key));
+        porMes.forEach((m, i) => {
+          for (const s of safras)
+            row[`${mesCurto(m.mes)} ${safraCurta(s)}`] = Math.round(valor(i, at, ind.key, s));
+        });
+        for (const s of safras)
+          row[`Acumulado ${safraCurta(s)}`] = Math.round(acumulado(at, ind.key, s));
+        const ant = acumulado(at, ind.key, safra - 1);
+        row["Var. %"] =
+          Math.abs(ant) < 0.5 ? null : (acumulado(at, ind.key, safra) - ant) / Math.abs(ant);
         rows.push(row);
       }
       const margem: Record<string, unknown> = {
@@ -187,22 +213,32 @@ function Comparativo() {
         Indicador: "Margem do Resultado (% Rec. Líquida)",
       };
       porMes.forEach((m, i) => {
-        const rl = valor(i, at, "receitaLiquida");
-        margem[rotuloMes(m.mes)] = rl ? valor(i, at, "saldo") / rl : null;
+        for (const s of safras) {
+          const rl = valor(i, at, "receitaLiquida", s);
+          margem[`${mesCurto(m.mes)} ${safraCurta(s)}`] = rl ? valor(i, at, "saldo", s) / rl : null;
+        }
       });
-      const rlAc = acumulado(at, "receitaLiquida");
-      margem.Acumulado = rlAc ? acumulado(at, "saldo") / rlAc : null;
+      for (const s of safras) {
+        const rlAc = acumulado(at, "receitaLiquida", s);
+        margem[`Acumulado ${safraCurta(s)}`] = rlAc ? acumulado(at, "saldo", s) / rlAc : null;
+      }
+      margem["Var. %"] = null;
       rows.push(margem);
     }
     exportarPlanilha(rows, `Comparativo_${safra}-${safra + 1}.xlsx`);
   }
+
+  const totalColunas = porMes.length * 2 + 4;
+  /** Coluna do ano anterior: mais discreta e com divisória separando os meses. */
+  const clsSafra = (s: number) =>
+    s === safra ? "" : "border-l border-border bg-muted/40 text-muted-foreground";
 
   const carregando = dadosQ.isLoading || ajustesQ.isLoading;
 
   return (
     <AppLayout
       titulo="Comparativo"
-      descricao={`Comparativo mensal das atividades operacionais — safra ${safraLabel(safra)} · mês isolado e acumulado`}
+      descricao={`Comparativo mensal das atividades operacionais — safra ${safraLabel(safra)} × ${safraLabel(safra - 1)} · mês isolado e acumulado`}
       ocultarCabecalhoImpressao
       acoes={
         <>
@@ -251,8 +287,9 @@ function Comparativo() {
             </Select>
           </div>
           <p className="pb-2 text-xs text-muted-foreground">
-            Exibe cada mês de {rotuloMes(mesesOrdem[0])} até {rotuloMes(mesFinal)} isoladamente e o
-            acumulado no final.
+            Exibe cada mês de {rotuloMes(mesesOrdem[0])} até {rotuloMes(mesFinal)} isoladamente, com o
+            mesmo mês da safra {safraLabel(safra - 1)} ao lado, e o acumulado das duas safras no
+            final.
           </p>
         </CardContent>
       </Card>
@@ -261,7 +298,7 @@ function Comparativo() {
         <CardContent className="p-4">
           <div className="mb-3">
             <h2 className="font-display text-base font-semibold text-primary">
-              COMPARATIVO MENSAL DAS ATIVIDADES OPERACIONAIS – SAFRA {safraLabel(safra)}
+              COMPARATIVO MENSAL DAS ATIVIDADES OPERACIONAIS – SAFRA {safraLabel(safra)} × {safraLabel(safra - 1)}
             </h2>
             <div className="mt-1 grid w-fit grid-cols-[auto_auto] gap-x-4 text-xs">
               <span className="font-medium">Mês base (anterior):</span>
@@ -281,41 +318,64 @@ function Comparativo() {
 
           {!carregando && (
             <div className="overflow-x-auto">
-              <table className="w-full text-xs">
+              <table className="w-full text-xs print:text-[7px]">
                 <thead>
-                  <tr className="text-[10px] text-muted-foreground">
-                    <th />
-                    {porMes.map((m) => (
-                      <th key={m.mes} className="px-2 text-right font-normal">
-                        MENSAL
-                      </th>
-                    ))}
-                    <th />
-                  </tr>
                   <tr className="bg-primary text-primary-foreground">
-                    <th className="sticky left-0 z-10 min-w-40 sm:min-w-64 bg-primary px-2 py-1.5 text-center font-semibold">
+                    <th
+                      rowSpan={2}
+                      className="sticky left-0 z-10 min-w-40 bg-primary px-2 py-1.5 text-center font-semibold sm:min-w-64 print:min-w-0"
+                    >
                       Atividade / Indicador
                     </th>
                     {porMes.map((m) => (
                       <th
                         key={m.mes}
-                        className="px-2 py-1.5 text-right font-semibold whitespace-nowrap"
+                        colSpan={2}
+                        className="border-l border-primary-foreground/30 px-2 pt-1.5 text-center font-semibold whitespace-nowrap print:px-1"
                       >
-                        {rotuloMes(m.mes)}
+                        {mesCurto(m.mes)}
                       </th>
                     ))}
-                    <th className="px-2 py-1.5 text-right font-semibold">Acumulado</th>
+                    <th
+                      colSpan={3}
+                      className="border-l border-primary-foreground/30 px-2 pt-1.5 text-center font-semibold print:px-1"
+                    >
+                      Acumulado
+                    </th>
+                  </tr>
+                  <tr className="bg-primary text-[10px] text-primary-foreground print:text-[6px]">
+                    {porMes.map((m) =>
+                      safras.map((s) => (
+                        <th
+                          key={`${m.mes}-${s}`}
+                          className={`px-2 pb-1.5 text-right whitespace-nowrap print:px-1 ${s === safra ? "font-semibold" : "border-l border-primary-foreground/30 font-normal opacity-80"}`}
+                        >
+                          {safraCurta(s)}
+                        </th>
+                      )),
+                    )}
+                    {safras.map((s) => (
+                      <th
+                        key={s}
+                        className={`px-2 pb-1.5 text-right whitespace-nowrap print:px-1 ${s === safra ? "font-semibold" : "border-l border-primary-foreground/30 font-normal opacity-80"}`}
+                      >
+                        {safraCurta(s)}
+                      </th>
+                    ))}
+                    <th className="px-2 pb-1.5 text-right font-semibold whitespace-nowrap print:px-1">
+                      Var. %
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   {atividades.map((at) => (
                     <Fragment key={at}>
                       <tr>
-                        <td colSpan={porMes.length + 2} className="pt-4" />
+                        <td colSpan={totalColunas} className="pt-4" />
                       </tr>
                       <tr className={at === "TOTAL" ? "bg-primary/15" : "bg-accent"}>
                         <td
-                          colSpan={porMes.length + 2}
+                          colSpan={totalColunas}
                           className={`sticky left-0 border-l-4 px-2 py-1 font-semibold ${at === "TOTAL" ? "border-primary text-primary" : "border-sidebar-primary text-accent-foreground"}`}
                         >
                           {at}
@@ -329,16 +389,26 @@ function Comparativo() {
                           <td className="sticky left-0 bg-card px-2 py-0.5 sm:whitespace-nowrap">
                             {ind.label}
                           </td>
-                          {porMes.map((m, i) => (
+                          {porMes.map((m, i) =>
+                            safras.map((s) => (
+                              <td
+                                key={`${m.mes}-${s}`}
+                                className={`num px-2 py-0.5 text-right whitespace-nowrap print:px-1 ${clsSafra(s)}`}
+                              >
+                                {formatInt(valor(i, at, ind.key, s))}
+                              </td>
+                            )),
+                          )}
+                          {safras.map((s) => (
                             <td
-                              key={m.mes}
-                              className="num px-2 py-0.5 text-right whitespace-nowrap"
+                              key={s}
+                              className={`num px-2 py-0.5 text-right font-semibold whitespace-nowrap print:px-1 ${clsSafra(s)}`}
                             >
-                              {formatInt(valor(i, at, ind.key))}
+                              {formatInt(acumulado(at, ind.key, s))}
                             </td>
                           ))}
-                          <td className="num px-2 py-0.5 text-right font-semibold whitespace-nowrap">
-                            {formatInt(acumulado(at, ind.key))}
+                          <td className="num px-2 py-0.5 text-right whitespace-nowrap print:px-1">
+                            {formatVar(acumulado(at, ind.key, safra), acumulado(at, ind.key, safra - 1))}
                           </td>
                         </tr>
                       ))}
@@ -346,14 +416,31 @@ function Comparativo() {
                         <td className="sticky left-0 bg-card px-2 py-0.5 sm:whitespace-nowrap">
                           Margem do Resultado (% Rec. Líquida)
                         </td>
-                        {porMes.map((m, i) => (
-                          <td key={m.mes} className="num px-2 py-0.5 text-right">
-                            {formatMargem(valor(i, at, "saldo"), valor(i, at, "receitaLiquida"))}
+                        {porMes.map((m, i) =>
+                          safras.map((s) => (
+                            <td
+                              key={`${m.mes}-${s}`}
+                              className={`num px-2 py-0.5 text-right whitespace-nowrap print:px-1 ${clsSafra(s)}`}
+                            >
+                              {formatMargem(
+                                valor(i, at, "saldo", s),
+                                valor(i, at, "receitaLiquida", s),
+                              )}
+                            </td>
+                          )),
+                        )}
+                        {safras.map((s) => (
+                          <td
+                            key={s}
+                            className={`num px-2 py-0.5 text-right whitespace-nowrap print:px-1 ${clsSafra(s)}`}
+                          >
+                            {formatMargem(
+                              acumulado(at, "saldo", s),
+                              acumulado(at, "receitaLiquida", s),
+                            )}
                           </td>
                         ))}
-                        <td className="num px-2 py-0.5 text-right">
-                          {formatMargem(acumulado(at, "saldo"), acumulado(at, "receitaLiquida"))}
-                        </td>
+                        <td />
                       </tr>
                     </Fragment>
                   ))}
