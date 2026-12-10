@@ -35,10 +35,9 @@ export function prepararImportacaoEstoque(linhas: EstoqueLinha[]) {
     codigo_conta: l.codigoConta, ordem: l.ordem, quantidade: l.quantidade,
     valor_por_cabeca: l.valorPorCabeca, valor_contabil: l.valorContabil }));
 }
-export const estoqueQueryOptions = (userId: string | null) => queryOptions({
-  queryKey: ["estoque-bovinos", userId],
+export const estoqueQueryOptions = () => queryOptions({
+  queryKey: ["estoque-bovinos"],
   queryFn: async (): Promise<EstoqueLinha[]> => {
-    if (!userId) return [];
     const linhas: EstoqueLinha[] = [];
     for (let inicio = 0; ; inicio += 1000) {
       const { data, error } = await supabase.from("estoque_bovinos")

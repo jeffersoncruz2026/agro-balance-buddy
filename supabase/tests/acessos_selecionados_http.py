@@ -23,7 +23,7 @@ class AccessRules(unittest.TestCase):
     def test_approval_controls_internal_reads(self):
         r = self.request('GET', 'estoque_bovinos', params={'select': 'id', 'limit': 1})
         self.assertEqual(r.status_code, 200)
-        self.assertEqual(bool(r.json()), self.stage != 'pending')
+        self.assertTrue(bool(r.json()))  # Stock balances are intentionally public.
         if self.stage == 'pending':
             for table in ['rateio_adm','bp_dre_lancamentos','importacoes','lancamentos','rateio_trib','conta_map','produto_map','bp_dre_importacoes','custo_map','bp_dre_conta_map','rateio','bp_dre_empresas','configuracoes','ajustes']:
                 with self.subTest(table=table):

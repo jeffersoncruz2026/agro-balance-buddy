@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { ArrowDownRight, ArrowUpRight, Download, Beef, Sprout, Warehouse } from "lucide-react";
@@ -9,11 +9,13 @@ import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { ImportarEstoqueBovinos } from "@/components/ImportarEstoqueBovinos";
 import { GraficosEstoqueBovinos } from "@/components/GraficosEstoqueBovinos";
+import { useLogado } from "@/hooks/useSessao";
 import { exportarPlanilha } from "@/lib/excel";
 import { estoqueQueryOptions, mesesEstoque, mesEstoque, mesAnteriorEstoque, resumoEstoque, moedaEstoque, quantidadeEstoque, tituloCategoria, variacaoEstoque, REGIMES, nomeRegime } from "@/lib/estoque-bovinos";
 import type { Regime } from "@/lib/parseEstoqueBovinos";
 
-export const Route = createFileRoute("/_authenticated/estoque-bovinos")({
+export const Route = createFileRoute("/estoque-bovinos")({
+  ssr: false,
   head: () => ({ meta: [
     { title: "Estoque Bovinos | Balancete Gerencial" },
     { name: "description", content: "Estoque mensal de bovinos por categoria: quantidade, valor por cabeça e valor contábil de Pasto e Confinamento." },
@@ -22,7 +24,7 @@ export const Route = createFileRoute("/_authenticated/estoque-bovinos")({
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(estoqueQueryOptions(context.user?.id ?? null)),
+  loader: ({ context }) => context.queryClient.ensureQueryData(estoqueQueryOptions()),
   component: EstoqueBovinos,
 });
 
@@ -33,8 +35,8 @@ function Variacao({ atual, anterior, label }: { atual: number; anterior: number;
   return <span className={`inline-flex items-center gap-1 text-xs tabular-nums ${v < 0 ? "text-negative" : "text-positive"}`}><Icon className="size-3.5" />{v > 0 ? "+" : ""}{v.toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })}% {label}</span>;
 }
 function EstoqueBovinos() {
-  const { user } = Route.useRouteContext();
-  const { data: linhas } = useSuspenseQuery(estoqueQueryOptions(user?.id ?? null));
+  const { data: logado } = useLogado();
+  const { data: linhas } = useSuspenseQuery(estoqueQueryOptions());
   const [mesEscolhido, setMesEscolhido] = useState("");
   const [regime, setRegime] = useState<Regime | "TODOS">("TODOS");
   const [ocultarZeradas, setOcultarZeradas] = useState(true);
@@ -58,8 +60,8 @@ function EstoqueBovinos() {
     rows.push({ Competência: mesEstoque(mes), Regime: "Total", Categoria: "Total geral", Quantidade: total.quantidade, "Valor por cabeça (R$)": total.media, "Valor contábil (R$)": total.valor, "% do valor total": pct(total.valor) });
     exportarPlanilha(rows, `Estoque_Bovinos_${mes.slice(0, 7)}_${regime}.xlsx`);
   }
-  return <AppLayout titulo="Estoque Bovinos" descricao="Saldo final mensal · Pasto e Confinamento" acoes={user ? <ImportarEstoqueBovinos linhas={linhas} onImportado={setMesEscolhido} /> : undefined}>
-    {!user ? <div className="py-16 text-center"><Beef className="mx-auto mb-4 size-10 text-primary" /><h2 className="text-lg font-semibold">Estoque de Bovinos</h2><p className="my-3 text-sm text-muted-foreground">Entre para consultar e importar os saldos mensais.</p><Button asChild><Link to="/auth">Entrar</Link></Button></div> : !mes ? <div className="py-20 text-center"><Beef className="mx-auto mb-4 size-10 text-primary" /><h2 className="text-lg font-semibold">Nenhum estoque importado</h2><p className="mt-2 text-sm text-muted-foreground">Ainda não há saldos mensais a partir de abril/2025.</p></div> : <div className="space-y-6">
+  return <AppLayout titulo="Estoque Bovinos" descricao="Saldo final mensal · Pasto e Confinamento" acoes={logado ? <ImportarEstoqueBovinos linhas={linhas} onImportado={setMesEscolhido} /> : undefined}>
+    {!mes ? <div className="py-20 text-center"><Beef className="mx-auto mb-4 size-10 text-primary" /><h2 className="text-lg font-semibold">Nenhum estoque importado</h2><p className="mt-2 text-sm text-muted-foreground">Ainda não há saldos mensais a partir de abril/2025.</p></div> : <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-4 border-b border-border pb-5">
         <div className="space-y-1.5"><label htmlFor="estoque-mes" className="text-xs font-medium text-muted-foreground">Mês/Ano</label><Select value={mes} onValueChange={setMesEscolhido}><SelectTrigger id="estoque-mes" className="w-52"><SelectValue /></SelectTrigger><SelectContent>{meses.map(m => <SelectItem key={m} value={m}>{mesEstoque(m)}</SelectItem>)}</SelectContent></Select></div>
         <div className="space-y-1.5"><label htmlFor="estoque-regime" className="text-xs font-medium text-muted-foreground">Regime</label><Select value={regime} onValueChange={v => { if (v === "TODOS" || v === "PASTO" || v === "CONFINAMENTO") setRegime(v); }}><SelectTrigger id="estoque-regime" className="w-44"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="TODOS">Todos</SelectItem><SelectItem value="PASTO">Pasto</SelectItem><SelectItem value="CONFINAMENTO">Confinamento</SelectItem></SelectContent></Select></div>

@@ -15,3 +15,9 @@
 - [x] Testar acesso pendente, aprovado e administrador.
 - [x] Atualizar apenas os achados selecionados: 13 resolvidos na nova verificação.
 - [ ] Decidir sobre leituras públicas de ajustes e empresas: 2 alertas ativos; aguarda confirmação para exigir login.
+
+# Estoque — consulta sem senha
+
+- [x] Liberar somente a leitura dos saldos para visitantes.
+- [x] Remover a exigência de login na guia preservando as importações protegidas.
+- [x] Testar consulta, filtros e Excel sem sessão.
