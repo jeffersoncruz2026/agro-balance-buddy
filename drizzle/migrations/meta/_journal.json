@@ -43,6 +43,13 @@
       "when": 1796921918950,
       "tag": "0005_estoque_bovinos_mensal",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796923013061,
+      "tag": "0006_acessos_aprovados_achados_selecionados",
+      "breakpoints": true
     }
   ]
 }

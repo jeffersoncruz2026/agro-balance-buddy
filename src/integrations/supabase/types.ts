@@ -754,6 +754,7 @@ export type Database = {
           valor_ano_anterior: number
         }[]
       }
+      cadastro_aprovado: { Args: Record<PropertyKey, never>; Returns: boolean }
       desp_adm_lancamentos: {
         Args: {
           p_ano: number

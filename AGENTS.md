@@ -11,3 +11,4 @@
 
 - DRE reports and drill-downs must share `bp_dre_movimento_sem_hedge` and subtract the Hedge child movement from its imported synthetic parent within the same import, company, and period; this prevents double counting without modifying source entries.
 - Livestock inventory uses the supplied browser-side workbook parser and an authenticated, security-invoker atomic import RPC; replace only category balances in submitted month/regime pairs to avoid stale categories and partial imports.
+- Internal management reads require approved registration; administrative writes also require the database admin role, while stock writes remain available to approved users. Keep intentional public report reads separate and exclude adjustment author identifiers and emails from anonymous grants.

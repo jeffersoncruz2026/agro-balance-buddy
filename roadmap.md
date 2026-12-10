@@ -6,3 +6,12 @@
 - [x] Criar importação com prévia e confirmação.
 - [x] Testar regras e fluxo completo com planilha real, incluindo reimportação e Excel.
 - [x] Conferir os totais reais do arquivo 1.1.14.01 e 1.1.14.02 GADO 2021.xlsm.
+
+# Segurança — acessos selecionados
+
+- [x] Restringir leituras internas a cadastros aprovados.
+- [x] Restringir alterações administrativas a administradores aprovados.
+- [x] Proteger dados pessoais dos ajustes mantendo valores públicos.
+- [x] Testar acesso pendente, aprovado e administrador.
+- [x] Atualizar apenas os achados selecionados: 13 resolvidos na nova verificação.
+- [ ] Decidir sobre leituras públicas de ajustes e empresas: 2 alertas ativos; aguarda confirmação para exigir login.
