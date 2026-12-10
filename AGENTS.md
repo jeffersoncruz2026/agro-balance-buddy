@@ -16,3 +16,5 @@
 - Stock balances are an intentional public read-only report; expose only balance columns to anonymous users, keep the page outside the authenticated layout, and preserve approved-user-only stock writes. This allows password-free consultation without opening imports or source-file metadata.
 
 - Keep livestock sex classification and pasture-group aggregation in the shared stock modules; imports, summaries, charts and exports must use the same weighted totals to prevent inconsistent balances.
+
+- Breeding stock (matrizes, reprodutores, touros in Pasto) is stored net of accumulated depreciation: the workbook parser subtracts the paired depreciation block's closing balance and keeps `depreciacao_acumulada`/`depreciacao_mes` alongside; all totals read the net `valor_contabil`, so gross is always net + accumulated. Keeps stock aligned with the ledger without a second valuation path.

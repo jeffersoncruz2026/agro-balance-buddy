@@ -7,9 +7,15 @@ import * as XLSX from "xlsx";
 export type Regime = "PASTO" | "CONFINAMENTO";
 export type Sexo = "MACHO" | "FEMEA";
 
+/** Matrizes, reprodutores e touros: ativos depreciáveis; o estoque usa o valor líquido de depreciação. */
+export function categoriaDepreciavel(categoria: string) {
+  const c = categoria.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+  return /\b(MATRIZ|MATRIZES|REPRODUTOR|REPRODUTORES|TOUROS?)\b/.test(c);
+}
+
 export function sexoDaCategoria(categoria: string): Sexo | null {
   const c = categoria.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
-  if (/\b(MATRIZ|MATRIZES|REPRODUTOR|REPRODUTORES|TOUROS?)\b/.test(c)) return null;
+  if (categoriaDepreciavel(categoria)) return null;
   if (/\b(BEZERRAS?|NOVILHAS?)\b/.test(c)) return "FEMEA";
   if (/\b(BEZERROS?|NOVILHOS?|GARROTES?|BOIS)\b/.test(c)) return "MACHO";
   return null;
@@ -24,7 +30,9 @@ export interface EstoqueLinha {
   ordem: number;            // ordem da categoria na planilha (para exibir na mesma sequência)
   quantidade: number;       // cabeças no saldo final do mês
   valorPorCabeca: number;   // valorContabil / quantidade
-  valorContabil: number;    // R$ saldo final do mês
+  valorContabil: number;    // R$ saldo final do mês, já líquido da depreciação acumulada
+  depreciacaoAcumulada: number; // R$ abatidos do saldo (só matrizes, reprodutores e touros do Pasto)
+  depreciacaoMes: number;       // R$ de depreciação lançada no mês
 }
 
 const MESES: Record<string, number> = {
@@ -71,8 +79,24 @@ function parseGuia(rows: unknown[][], competencia: string, regime: Regime): Esto
       if (!codigo && /^cod/i.test(s)) codigo = s.replace(/\D/g, "") || null;
       if (s && !/^cod/i.test(s) && !/FISICO/i.test(s)) { categoria = s.replace(/\s+/g, " ").trim(); break; }
     }
-    // blocos "... DEPRECIAÇÃO NORMAL" não são estoque de animais
-    if (!categoria || /DEPRECIA/i.test(semAcento(categoria))) continue;
+    if (!categoria) continue;
+    // blocos "... DEPRECIAÇÃO NORMAL" não são estoque de animais: o saldo acumulado
+    // de matrizes e reprodutores do Pasto é abatido da categoria correspondente
+    if (/DEPRECIA/i.test(semAcento(categoria))) {
+      const base = categoria.replace(/\s*DEPRECIA.*$/i, "").trim();
+      const alvo = out.find((l) => l.categoria === base);
+      if (!alvo || regime !== "PASTO" || !categoriaDepreciavel(base)) continue;
+      const mov: unknown[][] = [];
+      for (let k = r + 1; k < rows.length && txt(rows[k]?.[1]); k++) mov.push(rows[k] ?? []);
+      const final = [...mov].reverse().find((l) => typeof l[8] === "number");
+      if (!final) continue;
+      const bruto = alvo.valorContabil + alvo.depreciacaoAcumulada;
+      alvo.depreciacaoAcumulada = limpa(Math.abs(num(final[8])));   // coluna I = saldo acumulado (R$)
+      alvo.depreciacaoMes = limpa(mov.filter((l) => /DEPRECIA/i.test(semAcento(txt(l[1])))).reduce((s, l) => s + Math.abs(num(l[6])), 0)); // coluna G = entrada do mês
+      alvo.valorContabil = limpa(bruto - alvo.depreciacaoAcumulada);
+      alvo.valorPorCabeca = alvo.quantidade ? limpa(alvo.valorContabil / alvo.quantidade) : 0;
+      continue;
+    }
     categoria = categoria.replace(/DE 24 A 36 MESES/i, "DE 25 A 36 MESES");
 
     // linhas de movimento até a primeira linha sem histórico (coluna B)
@@ -98,6 +122,8 @@ function parseGuia(rows: unknown[][], competencia: string, regime: Regime): Esto
       quantidade,
       valorContabil,
       valorPorCabeca: quantidade ? limpa(valorContabil / quantidade) : 0,
+      depreciacaoAcumulada: 0,
+      depreciacaoMes: 0,
     });
   }
   return out;

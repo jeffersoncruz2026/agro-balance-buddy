@@ -2,7 +2,7 @@ import { ArrowDownRight, ArrowUpRight } from "lucide-react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from "recharts";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart";
-import { GRUPOS_PASTO, grupoDoPasto, nomeGrupoPasto, resumoEstoque, mesEstoque, mesAnteriorEstoque, moedaEstoque, quantidadeEstoque, variacaoEstoque } from "@/lib/estoque-bovinos";
+import { depreciacaoEstoque, tituloCategoria, GRUPOS_PASTO, grupoDoPasto, nomeGrupoPasto, resumoEstoque, mesEstoque, mesAnteriorEstoque, moedaEstoque, quantidadeEstoque, variacaoEstoque } from "@/lib/estoque-bovinos";
 import type { EstoqueLinha } from "@/lib/parseEstoqueBovinos";
 
 const cores = { MACHO: "border-t-stock-male text-stock-male", FEMEA: "border-t-stock-female text-stock-female", MATRIZES: "border-t-stock-breeding text-stock-breeding" };
@@ -30,6 +30,25 @@ export function CartoesGruposPasto({ linhas, mes }: { linhas: EstoqueLinha[]; me
       {!!anteriores.length && <div className="mt-4 border-t border-border pt-3"><p className="mb-1 text-[11px] text-muted-foreground">Em relação a {mesEstoque(anterior, true)}</p><div className="flex flex-wrap gap-x-3 gap-y-1 text-xs tabular-nums"><VariacaoGrupo atual={saldo.quantidade} anterior={base.quantidade} nome="cabeças" /><VariacaoGrupo atual={saldo.valor} anterior={base.valor} nome="valor" /><VariacaoGrupo atual={saldo.media} anterior={base.media} nome="custo/cabeça" /></div></div>}
     </CardContent></Card>;
   })}</div></section>;
+}
+export function DepreciacaoReprodutores({ linhas, mes }: { linhas: EstoqueLinha[]; mes: string }) {
+  const itens = linhas.filter(l => l.competencia === mes && grupoDoPasto(l) === "MATRIZES").sort((a, b) => a.ordem - b.ordem);
+  if (!itens.length) return null;
+  const total = depreciacaoEstoque(itens);
+  const celula = "px-4 py-2.5 text-right whitespace-nowrap tabular-nums";
+  const linha = (nome: string, d: ReturnType<typeof depreciacaoEstoque>, destaque = false) => <tr key={nome} className={`border-t border-border ${destaque ? "bg-muted/50 font-semibold" : ""}`}>
+    <td className="px-4 py-2.5">{nome}</td><td className={celula}>{quantidadeEstoque(d.quantidade)}</td>
+    <td className={celula}>{moedaEstoque(d.brutoCabeca)}</td><td className={`${celula} text-negative`}>{d.acumuladaCabeca ? `– ${moedaEstoque(d.acumuladaCabeca)}` : moedaEstoque(0)}</td><td className={`${celula} font-semibold`}>{moedaEstoque(d.liquidoCabeca)}</td>
+    <td className={celula}>{moedaEstoque(d.bruto)}</td><td className={celula}>{moedaEstoque(d.mes)}</td><td className={`${celula} text-negative`}>{d.acumulada ? `– ${moedaEstoque(d.acumulada)}` : moedaEstoque(0)}</td><td className={`${celula} font-semibold`}>{moedaEstoque(d.liquido)}</td>
+  </tr>;
+  return <section aria-label="Depreciação de matrizes e reprodutores">
+    <h2 className="font-display text-base font-semibold">Depreciação · Matrizes e Reprodutores</h2>
+    <p className="mt-1 text-xs text-muted-foreground">O custo médio e o valor contábil destes itens já estão líquidos da depreciação acumulada até {mesEstoque(mes)}. Recria e engorda não são depreciadas.</p>
+    <div className="mt-3 overflow-x-auto rounded-md border border-border bg-card"><table className="w-full min-w-[1040px] text-sm">
+      <thead className="bg-muted text-xs"><tr><th className="px-4 py-3 text-left">Categoria</th><th className="px-4 py-3 text-right">Cabeças</th><th className="px-4 py-3 text-right">Custo médio bruto</th><th className="px-4 py-3 text-right">(–) Depreciação/cabeça</th><th className="px-4 py-3 text-right">Custo médio líquido</th><th className="px-4 py-3 text-right">Valor bruto</th><th className="px-4 py-3 text-right">Depreciação do mês</th><th className="px-4 py-3 text-right">(–) Depreciação acumulada</th><th className="px-4 py-3 text-right">Valor líquido</th></tr></thead>
+      <tbody>{itens.map(l => linha(tituloCategoria(l.categoria), depreciacaoEstoque([l])))}{linha("Total", total, true)}</tbody>
+    </table></div>
+  </section>;
 }
 export function GraficoCustoPasto({ linhas, meses, mes }: { linhas: EstoqueLinha[]; meses: string[]; mes: string }) {
   const dados = meses.slice().reverse().map(competencia => {

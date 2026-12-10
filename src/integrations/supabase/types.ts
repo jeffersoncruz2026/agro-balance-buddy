@@ -318,6 +318,8 @@ export type Database = {
           categoria: string
           codigo_conta: string | null
           competencia: string
+          depreciacao_acumulada: number
+          depreciacao_mes: number
           id: string
           importado_em: string
           ordem: number
@@ -333,6 +335,8 @@ export type Database = {
           categoria: string
           codigo_conta?: string | null
           competencia: string
+          depreciacao_acumulada?: number
+          depreciacao_mes?: number
           id?: string
           importado_em?: string
           ordem?: number
@@ -347,6 +351,8 @@ export type Database = {
           categoria?: string
           codigo_conta?: string | null
           competencia?: string
+          depreciacao_acumulada?: number
+          depreciacao_mes?: number
           id?: string
           importado_em?: string
           ordem?: number

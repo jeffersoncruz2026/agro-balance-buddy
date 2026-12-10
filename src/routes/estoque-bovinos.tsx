@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { ImportarEstoqueBovinos } from "@/components/ImportarEstoqueBovinos";
-import { CartoesGruposPasto, GraficoCustoPasto } from "@/components/GruposEstoquePasto";
+import { CartoesGruposPasto, DepreciacaoReprodutores, GraficoCustoPasto } from "@/components/GruposEstoquePasto";
 import { GraficosEstoqueBovinos } from "@/components/GraficosEstoqueBovinos";
 import { useLogado } from "@/hooks/useSessao";
 import { exportarPlanilha } from "@/lib/excel";
@@ -55,7 +55,7 @@ function EstoqueBovinos() {
     const rows: Record<string, unknown>[] = [];
     for (const r of REGIMES) {
       if (regime !== "TODOS" && regime !== r) continue;
-      for (const l of categorias.filter(l => l.regime === r)) rows.push({ Competência: mesEstoque(mes), Regime: nomeRegime(r), Grupo: grupoDoPasto(l) ? nomeGrupoPasto(grupoDoPasto(l) as GrupoPasto) : "—", Categoria: tituloCategoria(l.categoria), Quantidade: l.quantidade, "Valor por cabeça (R$)": l.valorPorCabeca, "Valor contábil (R$)": l.valorContabil, "% do valor total": pct(l.valorContabil) });
+      for (const l of categorias.filter(l => l.regime === r)) rows.push({ Competência: mesEstoque(mes), Regime: nomeRegime(r), Grupo: grupoDoPasto(l) ? nomeGrupoPasto(grupoDoPasto(l) as GrupoPasto) : "—", Categoria: tituloCategoria(l.categoria), Quantidade: l.quantidade, "Valor por cabeça (R$)": l.valorPorCabeca, "Valor contábil (R$)": l.valorContabil, "% do valor total": pct(l.valorContabil), "Valor bruto (R$)": l.valorContabil + l.depreciacaoAcumulada, "Depreciação do mês (R$)": l.depreciacaoMes, "Depreciação acumulada (R$)": l.depreciacaoAcumulada });
       if (r === "PASTO") for (const grupo of GRUPOS_PASTO) {
         if (grupoPasto !== "TODOS" && grupoPasto !== grupo) continue;
         const saldoGrupo = resumoEstoque(saldos.filter(l => grupoDoPasto(l) === grupo));
@@ -90,6 +90,7 @@ function EstoqueBovinos() {
         })}
       </div>
       {regime !== "CONFINAMENTO" && <CartoesGruposPasto linhas={linhas} mes={mes} />}
+      {regime !== "CONFINAMENTO" && (grupoPasto === "TODOS" || grupoPasto === "MATRIZES") && <DepreciacaoReprodutores linhas={linhas} mes={mes} />}
       <section>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3"><h2 className="font-display text-base font-semibold">Estoque por categoria</h2><div className="flex flex-wrap items-center gap-4"><label className="flex items-center gap-2 text-xs"><Switch checked={ocultarZeradas} onCheckedChange={setOcultarZeradas} aria-label="Ocultar categorias zeradas" />Ocultar categorias zeradas</label><Button variant="outline" size="sm" onClick={exportar}><Download className="size-4" />Exportar Excel</Button></div></div>
         <div className="overflow-x-auto rounded-md border border-border bg-card"><table className="w-full min-w-[800px] text-sm">

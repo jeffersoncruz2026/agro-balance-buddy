@@ -64,6 +64,13 @@
       "when": 1796924418445,
       "tag": "0008_estoque_grupos_pasto",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796925286423,
+      "tag": "0009_estoque_depreciacao_reprodutores",
+      "breakpoints": true
     }
   ]
 }
