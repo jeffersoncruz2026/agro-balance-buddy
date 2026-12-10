@@ -36,6 +36,13 @@
       "when": 1796732279559,
       "tag": "0004_dre_quatro_contas_hedge",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796921918950,
+      "tag": "0005_estoque_bovinos_mensal",
+      "breakpoints": true
     }
   ]
 }

@@ -312,6 +312,49 @@ export type Database = {
         }
         Relationships: []
       }
+      estoque_bovinos: {
+        Row: {
+          arquivo_origem: string | null
+          categoria: string
+          codigo_conta: string | null
+          competencia: string
+          id: string
+          importado_em: string
+          ordem: number
+          quantidade: number
+          regime: string
+          valor_contabil: number
+          valor_por_cabeca: number
+        }
+        ComputedFields: never
+        Insert: {
+          arquivo_origem?: string | null
+          categoria: string
+          codigo_conta?: string | null
+          competencia: string
+          id?: string
+          importado_em?: string
+          ordem?: number
+          quantidade?: number
+          regime: string
+          valor_contabil?: number
+          valor_por_cabeca?: number
+        }
+        Update: {
+          arquivo_origem?: string | null
+          categoria?: string
+          codigo_conta?: string | null
+          competencia?: string
+          id?: string
+          importado_em?: string
+          ordem?: number
+          quantidade?: number
+          regime?: string
+          valor_contabil?: number
+          valor_por_cabeca?: number
+        }
+        Relationships: []
+      }
       importacoes: {
         Row: {
           arquivo: string
@@ -759,6 +802,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      importar_estoque_bovinos: {
+        Args: { p_arquivo: string; p_linhas: Json }
+        Returns: number
       }
       pendencias_contas: {
         Args: Record<PropertyKey, never>
