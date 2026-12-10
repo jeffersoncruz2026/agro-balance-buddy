@@ -290,7 +290,7 @@ function DespesasAdministrativas() {
           <CardTitle className="text-base">Filtros</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="flex flex-wrap items-end gap-4">
+          <div className="report-filters grid grid-cols-1 items-end gap-4 sm:flex sm:flex-wrap">
             <div>
               <label className="text-xs text-muted-foreground">Mês de referência</label>
               <select

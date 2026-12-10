@@ -411,7 +411,7 @@ function PerformanceRentabilidade() {
       <div className="space-y-6">
         {/* ---------- Filtros ---------- */}
         <Card className="print:hidden">
-          <CardContent className="flex flex-wrap items-end gap-3 pt-6">
+          <CardContent className="report-filters grid grid-cols-1 items-end gap-3 pt-6 sm:flex sm:flex-wrap">
             <Campo label="Ano / Safra">
               <Select value={String(safra)} onValueChange={(v) => setSafra(Number(v))}>
                 <SelectTrigger className="w-40">
@@ -517,7 +517,7 @@ function PerformanceRentabilidade() {
 
         {/* ---------- Indicadores secundários ---------- */}
         <Card>
-          <CardContent className="grid grid-cols-2 gap-x-6 gap-y-4 pt-4 sm:grid-cols-3 sm:pt-6 lg:grid-cols-5">
+          <CardContent className="grid grid-cols-1 gap-x-4 gap-y-4 pt-4 min-[400px]:grid-cols-2 sm:grid-cols-3 sm:pt-6 xl:grid-cols-5">
             <IndicadorSecundario
               rotulo="Quantidade vendida"
               valor={
@@ -752,10 +752,10 @@ function PerformanceRentabilidade() {
           </Grafico>
 
           <Card>
-            <CardHeader className="flex flex-row items-center justify-between gap-2">
+            <CardHeader className="grid min-w-0 grid-cols-1 items-center gap-3 sm:flex sm:flex-row sm:justify-between">
               <CardTitle className="text-base">Margem por Atividade</CardTitle>
               <Select value={indicadorBarras} onValueChange={(v) => setIndicadorBarras(v as typeof indicadorBarras)}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-full sm:w-48">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -176,7 +176,7 @@
   h3,
   h4 {
     font-family: var(--font-display);
-    letter-spacing: -0.01em;
+    letter-spacing: 0;
   }
 }
 
@@ -211,7 +211,77 @@
 }
 
 /* Celular: tabelas mais compactas e rolagem lateral confortável por toque. */
+@media screen {
+  .report-content .grid > *,
+  .report-filters > *,
+  .report-content [role="tabpanel"],
+  .report-content .overflow-auto,
+  .report-content .overflow-x-auto {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .report-content .overflow-auto,
+  .report-content .overflow-x-auto {
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .report-content [role="tablist"] {
+    max-width: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+  }
+  .report-content [role="tab"] {
+    flex-shrink: 0;
+  }
+  .report-content .recharts-wrapper {
+    overflow: clip;
+  }
+  .report-content .recharts-default-tooltip {
+    max-width: 280px;
+    white-space: normal;
+  }
+  [role="dialog"] {
+    max-height: calc(100dvh - 2rem);
+    overflow-y: auto;
+  }
+}
+
 @media screen and (max-width: 639px) {
+  .report-mobile-bar {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+  .report-content {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+  .report-actions > button {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+  .report-content input,
+  .report-content select,
+  .report-content [role="combobox"],
+  [role="dialog"] input,
+  [role="dialog"] textarea {
+    font-size: 16px;
+  }
+  .report-content [role="combobox"] {
+    max-width: 100%;
+    min-height: 44px;
+  }
+  .report-filters > *,
+  .report-filters [role="combobox"] {
+    width: 100%;
+  }
+  .report-filters > button {
+    min-height: 44px;
+  }
+  .report-content [role="tab"] {
+    min-height: 40px;
+  }
+  [role="dialog"] {
+    max-height: 100dvh;
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
   main table,
   [role="dialog"] table {
     font-size: 11px;

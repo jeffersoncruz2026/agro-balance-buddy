@@ -27,3 +27,8 @@
 - [x] Classificar histórico e novas importações por sexo e normalizar faixas de idade.
 - [x] Acrescentar cartões, filtro, subtotais, Excel, gráfico e prévia por grupo.
 - [x] Testar regras, planilha real, consulta pública e totais de novembro/2026.
+
+# Relatórios — dispositivos
+
+- [x] Adaptar estrutura compartilhada, filtros, tabelas e janelas para telas menores.
+- [x] Conferir os sete relatórios com dados em larguras de desktop, notebook, Android e iPhone (simulação), incluindo filtros, detalhes e rolagem.

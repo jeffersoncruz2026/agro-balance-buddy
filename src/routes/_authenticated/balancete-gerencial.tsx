@@ -258,7 +258,7 @@ function BalanceteGerencial() {
           <CardTitle className="text-base">Período do balancete</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="mb-4 flex flex-wrap items-end gap-3">
+          <div className="report-filters mb-4 grid grid-cols-1 items-end gap-3 sm:flex sm:flex-wrap">
             <div>
               <label className="text-xs text-muted-foreground">Ano-safra</label>
               <Select value={String(safraAtual)} onValueChange={(v) => setSafraAtual(Number(v))}>

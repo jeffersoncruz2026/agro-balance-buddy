@@ -224,7 +224,7 @@ function BpDre() {
         </Button>
       }
     >
-      <div className="flex flex-wrap items-end gap-2 rounded-md border border-border bg-muted/40 p-3 print:hidden">
+      <div className="report-filters grid grid-cols-1 items-end gap-3 rounded-md border border-border bg-muted/40 p-3 sm:flex sm:flex-wrap print:hidden">
         <div className="w-full sm:w-auto">
           <label className="block text-xs text-muted-foreground">Empresa</label>
           <Popover>
@@ -695,7 +695,7 @@ function VisaoGeral({
           <CardTitle className="text-base">Saúde financeira</CardTitle>
           <p className="text-xs text-muted-foreground">Comparado com {periodo}.</p>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3 lg:grid-cols-5">
+        <CardContent className="grid grid-cols-1 gap-x-4 gap-y-4 min-[400px]:grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
           <IndicadorPatrimonial
             rotulo="Liquidez corrente"
             ajuda="Ativo circ. ÷ Passivo circ."

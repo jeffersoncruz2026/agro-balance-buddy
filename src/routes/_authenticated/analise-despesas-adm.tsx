@@ -645,7 +645,7 @@ function AnaliseDespesasAdm() {
                   <p className="text-[11px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">
                     Total de despesas administrativas — {mesReferencia}
                   </p>
-                  <p className="mt-2 font-display text-4xl leading-none font-semibold tracking-tight tabular-nums sm:text-[44px]">
+                  <p className="mt-2 break-words font-display text-3xl leading-tight font-semibold tabular-nums">
                     {formatBRL(totalMes)}
                   </p>
                   <div className="mt-4 flex flex-wrap gap-2 text-xs">

@@ -128,14 +128,14 @@ export function AppLayout({
   );
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 flex-col bg-sidebar p-4 text-sidebar-foreground md:flex print:hidden">
+    <div className="report-layout flex min-h-dvh bg-background">
+      <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 flex-col bg-sidebar p-4 text-sidebar-foreground lg:flex xl:w-60 print:hidden">
         {conteudoMenu}
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Celular: barra superior com menu lateral (substitui a sidebar fixa). */}
-        <div className="sticky top-0 z-30 flex items-center gap-2 bg-sidebar px-3 py-2 text-sidebar-foreground md:hidden print:hidden">
+        <div className="report-mobile-bar sticky top-0 z-30 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 bg-sidebar px-3 py-2 text-sidebar-foreground lg:hidden print:hidden">
           <Sheet open={menuAberto} onOpenChange={setMenuAberto}>
             <SheetTrigger asChild>
               <Button
@@ -149,18 +149,17 @@ export function AppLayout({
             </SheetTrigger>
             <SheetContent
               side="left"
-              className="flex w-72 flex-col border-sidebar-border bg-sidebar p-4 text-sidebar-foreground"
+              className="flex w-72 max-w-[85vw] flex-col border-sidebar-border bg-sidebar p-4 text-sidebar-foreground"
             >
               <SheetTitle className="sr-only">Menu</SheetTitle>
               {conteudoMenu}
             </SheetContent>
           </Sheet>
-          <Sprout className="size-4 shrink-0 text-sidebar-primary" />
-          <span className="truncate font-display text-sm font-semibold">{titulo}</span>
+          <span className="min-w-0 truncate font-display text-sm font-semibold">{titulo}</span>
         </div>
 
         <header
-          className={`flex flex-wrap items-end justify-between gap-3 border-b border-border bg-card px-4 py-3 md:gap-4 md:px-6 md:py-5 ${ocultarCabecalhoImpressao ? "print:hidden" : ""}`}
+          className={`report-header grid min-w-0 grid-cols-1 gap-3 border-b border-border bg-card px-4 py-3 sm:flex sm:flex-wrap sm:items-end sm:justify-between lg:gap-4 lg:px-6 lg:py-5 ${ocultarCabecalhoImpressao ? "print:hidden" : ""}`}
         >
           <div className="min-w-0">
             <h1 className="font-display text-lg font-semibold md:text-xl">{titulo}</h1>
@@ -169,12 +168,12 @@ export function AppLayout({
             )}
           </div>
           {acoes && (
-            <div className="flex w-full flex-wrap items-center gap-2 md:w-auto print:hidden">
+            <div className="report-actions flex min-w-0 w-full flex-wrap items-center gap-2 sm:w-auto print:hidden">
               {acoes}
             </div>
           )}
         </header>
-        <main className="min-w-0 flex-1 p-3 sm:p-4 md:p-6">{children}</main>
+        <main className="report-content min-w-0 w-full flex-1 p-3 sm:p-4 lg:p-6">{children}</main>
       </div>
     </div>
   );
@@ -204,8 +203,8 @@ function NavLinks({
                 : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50"
             }`}
           >
-            <Icon className="size-4" />
-            {label}
+            <Icon className="size-4 shrink-0" />
+            <span className="min-w-0">{label}</span>
           </Link>
         );
       })}

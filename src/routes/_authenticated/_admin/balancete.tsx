@@ -37,10 +37,12 @@ import { Download, AlertTriangle } from "lucide-react";
 export const Route = createFileRoute("/_authenticated/_admin/balancete")({
   head: () => ({
     meta: [
-      { title: "Balancete Gerencial | Grupo Agropecuário" },
+      { title: "Balancete Administrativo | Grupo Agropecuário" },
       { name: "description", content: "Balancete gerencial consolidado por linha de negócio, comparando o ano-safra atual com o anterior." },
       { property: "og:title", content: "Balancete Gerencial Consolidado" },
       { property: "og:description", content: "Receita bruta, deduções, receita líquida, CPV e rateio de despesas por linha de negócio." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Balancete,
@@ -244,7 +246,7 @@ function Balancete() {
           <CardTitle className="text-base">Período do balancete</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="mb-4 flex flex-wrap items-end gap-3">
+          <div className="report-filters mb-4 grid grid-cols-1 items-end gap-3 sm:flex sm:flex-wrap">
             <div>
               <label className="text-xs text-muted-foreground">Ano-safra</label>
               <Select value={String(safraAtual)} onValueChange={(v) => setSafraAtual(Number(v))}>

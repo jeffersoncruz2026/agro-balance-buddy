@@ -255,7 +255,7 @@ function Comparativo() {
         <CardHeader className="pb-3">
           <CardTitle className="text-base">Período</CardTitle>
         </CardHeader>
-        <CardContent className="flex flex-wrap items-end gap-3">
+        <CardContent className="report-filters grid grid-cols-1 items-end gap-3 sm:flex sm:flex-wrap">
           <div>
             <label className="text-xs text-muted-foreground">Ano-safra</label>
             <Select value={String(safra)} onValueChange={(v) => setSafra(Number(v))}>

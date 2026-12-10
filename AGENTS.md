@@ -18,3 +18,5 @@
 - Keep livestock sex classification and pasture-group aggregation in the shared stock modules; imports, summaries, charts and exports must use the same weighted totals to prevent inconsistent balances.
 
 - Breeding stock (matrizes, reprodutores, touros in Pasto) is stored net of accumulated depreciation: the workbook parser subtracts the paired depreciation block's closing balance and keeps `depreciacao_acumulada`/`depreciacao_mes` alongside; all totals read the net `valor_contabil`, so gross is always net + accumulated. Keeps stock aligned with the ledger without a second valuation path.
+
+- Keep device adaptation in AppLayout and the shared report styles, with `report-filters` for filter rows; contain wide financial tables in their own horizontal scroll areas and retain print layouts and accounting alignment. This prevents page-wide overflow without changing report data.
