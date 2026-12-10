@@ -5,12 +5,18 @@ import type { HedgeDados } from "./hedge";
 export const BUCKET_HEDGE = "relatorios-hedge";
 export type RelatorioHedge = { id: string; competencia: string; arquivo_path: string | null; arquivo_nome: string | null; importado_em: string };
 
-export const hedgeRelatoriosOptions = () => queryOptions({
-  queryKey: ["hedge", "relatorios"],
+/** Visitantes sem login consultam os relatórios, mas não recebem o nome nem o local do PDF original. */
+export const hedgeRelatoriosOptions = (logado: boolean) => queryOptions({
+  queryKey: ["hedge", "relatorios", logado],
   queryFn: async (): Promise<RelatorioHedge[]> => {
-    const { data, error } = await supabase.from("hedge_relatorios").select("id, competencia, arquivo_path, arquivo_nome, importado_em").order("competencia", { ascending: false });
+    if (logado) {
+      const { data, error } = await supabase.from("hedge_relatorios").select("id, competencia, arquivo_path, arquivo_nome, importado_em").order("competencia", { ascending: false });
+      if (error) throw new Error("Não foi possível carregar os relatórios de hedge.");
+      return data;
+    }
+    const { data, error } = await supabase.from("hedge_relatorios").select("id, competencia, importado_em").order("competencia", { ascending: false });
     if (error) throw new Error("Não foi possível carregar os relatórios de hedge.");
-    return data;
+    return data.map(r => ({ ...r, arquivo_path: null, arquivo_nome: null }));
   },
 });
 

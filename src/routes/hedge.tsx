@@ -1,8 +1,8 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useQueries, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ChartCandlestick, Download, Loader2, ShieldCheck } from "lucide-react";
+import { ChartCandlestick, Download, Loader2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppLayout } from "@/components/AppLayout";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,8 @@ import { useLogado } from "@/hooks/useSessao";
 import { BUCKET_HEDGE, hedgeDadosOptions, hedgeRelatoriosOptions } from "@/lib/hedge-dados";
 import { indicadoresHedge, mesHedge } from "@/lib/hedge";
 
-export const Route = createFileRoute("/_authenticated/hedge")({
+export const Route = createFileRoute("/hedge")({
+  ssr: false,
   head: () => ({ meta: [
     { title: "Hedge | Balancete Gerencial" },
     { name: "description", content: "Análise e resultado do hedge de Boi Gordo, Soja e Milho a partir do Relatório Mensal de Hedge." },
@@ -30,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/hedge")({
 
 function Hedge() {
   const { data: logado, isPending: verificando } = useLogado();
-  const relatoriosQuery = useQuery({ ...hedgeRelatoriosOptions(), enabled: !!logado });
+  const relatoriosQuery = useQuery({ ...hedgeRelatoriosOptions(!!logado), enabled: !verificando });
   const relatorios = relatoriosQuery.data ?? [];
   const [escolhido, setEscolhido] = useState("");
   const [aba, setAba] = useState("visao");
@@ -58,16 +59,15 @@ function Hedge() {
   }
 
   return <AppLayout titulo="Hedge" descricao="Boi Gordo, Soja e Milho · Relatório Mensal de Hedge" acoes={logado ? <ImportarRelatorioHedge relatorios={relatorios} onImportado={setEscolhido} /> : undefined}>
-    {verificando || (logado && relatoriosQuery.isPending) ? <div role="status" className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Carregando relatórios…</div>
-      : !logado ? <div className="py-20 text-center"><ShieldCheck className="mx-auto mb-4 size-10 text-primary" /><h2 className="text-lg font-semibold">Entre para consultar o Hedge</h2><p className="mt-2 text-sm text-muted-foreground">Esta guia é restrita a usuários com cadastro aprovado.</p><Button asChild className="mt-5"><Link to="/auth">Entrar</Link></Button></div>
+    {verificando || relatoriosQuery.isPending ? <div role="status" className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Carregando relatórios…</div>
       : relatoriosQuery.isError ? <p role="alert" className="py-20 text-center text-sm text-destructive">Não foi possível carregar os relatórios de hedge. Recarregue a página.</p>
-      : !atual ? <div className="py-20 text-center"><ChartCandlestick className="mx-auto mb-4 size-10 text-primary" /><h2 className="text-lg font-semibold">Nenhum relatório de hedge importado</h2><p className="mt-2 text-sm text-muted-foreground">Use “Importar relatório” para enviar o PDF mensal da consultoria.</p></div>
+      : !atual ? <div className="py-20 text-center"><ChartCandlestick className="mx-auto mb-4 size-10 text-primary" /><h2 className="text-lg font-semibold">Nenhum relatório de hedge importado</h2><p className="mt-2 text-sm text-muted-foreground">{logado ? "Use “Importar relatório” para enviar o PDF mensal da consultoria." : "Ainda não há relatório mensal de hedge disponível."}</p></div>
       : <div className="space-y-6">
         <div className="report-filters grid grid-cols-1 items-end gap-4 border-b border-border pb-5 sm:flex sm:flex-wrap">
           <div className="space-y-1.5"><label htmlFor="hedge-relatorio" className="text-xs font-medium text-muted-foreground">Relatório</label>
             <Select value={atual.id} onValueChange={setEscolhido}><SelectTrigger id="hedge-relatorio" className="w-52"><SelectValue /></SelectTrigger><SelectContent>{relatorios.map(r => <SelectItem key={r.id} value={r.id}>{mesHedge(r.competencia, true)}</SelectItem>)}</SelectContent></Select></div>
           <p className="pb-2 text-xs text-muted-foreground">{anterior ? `Comparado com o relatório de ${mesHedge(anterior.competencia, true)}` : "Sem relatório anterior para comparação"}</p>
-          {atual.arquivo_path && <Button variant="outline" onClick={baixar} disabled={baixando} className="sm:ml-auto">{baixando ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Baixar PDF original</Button>}
+          {logado && atual.arquivo_path && <Button variant="outline" onClick={baixar} disabled={baixando} className="sm:ml-auto">{baixando ? <Loader2 className="size-4 animate-spin" /> : <Download className="size-4" />}Baixar PDF original</Button>}
         </div>
         {dadosQuery.isError ? <p role="alert" className="py-16 text-center text-sm text-destructive">Não foi possível carregar os dados deste relatório. Recarregue a página.</p>
           : !dados || !ind ? <div role="status" className="flex items-center justify-center gap-2 py-24 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Carregando dados do relatório…</div>

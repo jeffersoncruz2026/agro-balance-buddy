@@ -14,12 +14,12 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AguardandoAprovacaoRouteImport } from './routes/aguardando-aprovacao'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as EstoqueBovinosRouteImport } from './routes/estoque-bovinos'
+import { Route as HedgeRouteImport } from './routes/hedge'
 import { Route as AuthenticatedAdminRouteRouteImport } from './routes/_authenticated/_admin/route'
 import { Route as AuthenticatedAnaliseDespesasAdmRouteImport } from './routes/_authenticated/analise-despesas-adm'
 import { Route as AuthenticatedBalanceteGerencialRouteImport } from './routes/_authenticated/balancete-gerencial'
 import { Route as AuthenticatedBpDreRouteImport } from './routes/_authenticated/bp-dre'
 import { Route as AuthenticatedComparativoRouteImport } from './routes/_authenticated/comparativo'
-import { Route as AuthenticatedHedgeRouteImport } from './routes/_authenticated/hedge'
 import { Route as AuthenticatedPerformanceRentabilidadeRouteImport } from './routes/_authenticated/performance-rentabilidade'
 import { Route as AuthenticatedResultadoFinanceiroRouteImport } from './routes/_authenticated/resultado-financeiro'
 import { Route as ApiChatBalanceteRouteImport } from './routes/api/chat-balancete'
@@ -60,6 +60,11 @@ const EstoqueBovinosRoute = EstoqueBovinosRouteImport.update({
   path: '/estoque-bovinos',
   getParentRoute: () => rootRouteImport,
 } as any)
+const HedgeRoute = HedgeRouteImport.update({
+  id: '/hedge',
+  path: '/hedge',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminRouteRoute = AuthenticatedAdminRouteRouteImport.update({
   id: '/_admin',
   getParentRoute: () => AuthenticatedRouteRoute,
@@ -87,11 +92,6 @@ const AuthenticatedComparativoRoute =
     path: '/comparativo',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedHedgeRoute = AuthenticatedHedgeRouteImport.update({
-  id: '/hedge',
-  path: '/hedge',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedPerformanceRentabilidadeRoute =
   AuthenticatedPerformanceRentabilidadeRouteImport.update({
     id: '/performance-rentabilidade',
@@ -186,11 +186,11 @@ export interface FileRoutesByFullPath {
   '/aguardando-aprovacao': typeof AguardandoAprovacaoRoute
   '/auth': typeof AuthRoute
   '/estoque-bovinos': typeof EstoqueBovinosRoute
+  '/hedge': typeof HedgeRoute
   '/analise-despesas-adm': typeof AuthenticatedAnaliseDespesasAdmRoute
   '/balancete-gerencial': typeof AuthenticatedBalanceteGerencialRoute
   '/bp-dre': typeof AuthenticatedBpDreRoute
   '/comparativo': typeof AuthenticatedComparativoRoute
-  '/hedge': typeof AuthenticatedHedgeRoute
   '/performance-rentabilidade': typeof AuthenticatedPerformanceRentabilidadeRoute
   '/resultado-financeiro': typeof AuthenticatedResultadoFinanceiroRoute
   '/api/chat-balancete': typeof ApiChatBalanceteRoute
@@ -212,11 +212,11 @@ export interface FileRoutesByTo {
   '/aguardando-aprovacao': typeof AguardandoAprovacaoRoute
   '/auth': typeof AuthRoute
   '/estoque-bovinos': typeof EstoqueBovinosRoute
+  '/hedge': typeof HedgeRoute
   '/analise-despesas-adm': typeof AuthenticatedAnaliseDespesasAdmRoute
   '/balancete-gerencial': typeof AuthenticatedBalanceteGerencialRoute
   '/bp-dre': typeof AuthenticatedBpDreRoute
   '/comparativo': typeof AuthenticatedComparativoRoute
-  '/hedge': typeof AuthenticatedHedgeRoute
   '/performance-rentabilidade': typeof AuthenticatedPerformanceRentabilidadeRoute
   '/resultado-financeiro': typeof AuthenticatedResultadoFinanceiroRoute
   '/api/chat-balancete': typeof ApiChatBalanceteRoute
@@ -240,12 +240,12 @@ export interface FileRoutesById {
   '/aguardando-aprovacao': typeof AguardandoAprovacaoRoute
   '/auth': typeof AuthRoute
   '/estoque-bovinos': typeof EstoqueBovinosRoute
+  '/hedge': typeof HedgeRoute
   '/_authenticated/_admin': typeof AuthenticatedAdminRouteRouteWithChildren
   '/_authenticated/analise-despesas-adm': typeof AuthenticatedAnaliseDespesasAdmRoute
   '/_authenticated/balancete-gerencial': typeof AuthenticatedBalanceteGerencialRoute
   '/_authenticated/bp-dre': typeof AuthenticatedBpDreRoute
   '/_authenticated/comparativo': typeof AuthenticatedComparativoRoute
-  '/_authenticated/hedge': typeof AuthenticatedHedgeRoute
   '/_authenticated/performance-rentabilidade': typeof AuthenticatedPerformanceRentabilidadeRoute
   '/_authenticated/resultado-financeiro': typeof AuthenticatedResultadoFinanceiroRoute
   '/api/chat-balancete': typeof ApiChatBalanceteRoute
@@ -269,11 +269,11 @@ export interface FileRouteTypes {
     | '/aguardando-aprovacao'
     | '/auth'
     | '/estoque-bovinos'
+    | '/hedge'
     | '/analise-despesas-adm'
     | '/balancete-gerencial'
     | '/bp-dre'
     | '/comparativo'
-    | '/hedge'
     | '/performance-rentabilidade'
     | '/resultado-financeiro'
     | '/api/chat-balancete'
@@ -295,11 +295,11 @@ export interface FileRouteTypes {
     | '/aguardando-aprovacao'
     | '/auth'
     | '/estoque-bovinos'
+    | '/hedge'
     | '/analise-despesas-adm'
     | '/balancete-gerencial'
     | '/bp-dre'
     | '/comparativo'
-    | '/hedge'
     | '/performance-rentabilidade'
     | '/resultado-financeiro'
     | '/api/chat-balancete'
@@ -322,12 +322,12 @@ export interface FileRouteTypes {
     | '/aguardando-aprovacao'
     | '/auth'
     | '/estoque-bovinos'
+    | '/hedge'
     | '/_authenticated/_admin'
     | '/_authenticated/analise-despesas-adm'
     | '/_authenticated/balancete-gerencial'
     | '/_authenticated/bp-dre'
     | '/_authenticated/comparativo'
-    | '/_authenticated/hedge'
     | '/_authenticated/performance-rentabilidade'
     | '/_authenticated/resultado-financeiro'
     | '/api/chat-balancete'
@@ -351,6 +351,7 @@ export interface RootRouteChildren {
   AguardandoAprovacaoRoute: typeof AguardandoAprovacaoRoute
   AuthRoute: typeof AuthRoute
   EstoqueBovinosRoute: typeof EstoqueBovinosRoute
+  HedgeRoute: typeof HedgeRoute
   ApiChatBalanceteRoute: typeof ApiChatBalanceteRoute
   ApiHedgeExtrairRoute: typeof ApiHedgeExtrairRoute
 }
@@ -392,6 +393,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof EstoqueBovinosRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/hedge': {
+      id: '/hedge'
+      path: '/hedge'
+      fullPath: '/hedge'
+      preLoaderRoute: typeof HedgeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/_admin': {
       id: '/_authenticated/_admin'
       path: ''
@@ -425,13 +433,6 @@ declare module '@tanstack/react-router' {
       path: '/comparativo'
       fullPath: '/comparativo'
       preLoaderRoute: typeof AuthenticatedComparativoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/hedge': {
-      id: '/_authenticated/hedge'
-      path: '/hedge'
-      fullPath: '/hedge'
-      preLoaderRoute: typeof AuthenticatedHedgeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/performance-rentabilidade': {
@@ -583,7 +584,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBalanceteGerencialRoute: typeof AuthenticatedBalanceteGerencialRoute
   AuthenticatedBpDreRoute: typeof AuthenticatedBpDreRoute
   AuthenticatedComparativoRoute: typeof AuthenticatedComparativoRoute
-  AuthenticatedHedgeRoute: typeof AuthenticatedHedgeRoute
   AuthenticatedPerformanceRentabilidadeRoute: typeof AuthenticatedPerformanceRentabilidadeRoute
   AuthenticatedResultadoFinanceiroRoute: typeof AuthenticatedResultadoFinanceiroRoute
 }
@@ -594,7 +594,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBalanceteGerencialRoute: AuthenticatedBalanceteGerencialRoute,
   AuthenticatedBpDreRoute: AuthenticatedBpDreRoute,
   AuthenticatedComparativoRoute: AuthenticatedComparativoRoute,
-  AuthenticatedHedgeRoute: AuthenticatedHedgeRoute,
   AuthenticatedPerformanceRentabilidadeRoute:
     AuthenticatedPerformanceRentabilidadeRoute,
   AuthenticatedResultadoFinanceiroRoute: AuthenticatedResultadoFinanceiroRoute,
@@ -609,6 +608,7 @@ const rootRouteChildren: RootRouteChildren = {
   AguardandoAprovacaoRoute: AguardandoAprovacaoRoute,
   AuthRoute: AuthRoute,
   EstoqueBovinosRoute: EstoqueBovinosRoute,
+  HedgeRoute: HedgeRoute,
   ApiChatBalanceteRoute: ApiChatBalanceteRoute,
   ApiHedgeExtrairRoute: ApiHedgeExtrairRoute,
 }
