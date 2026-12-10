@@ -35,17 +35,17 @@ export function DepreciacaoReprodutores({ linhas, mes }: { linhas: EstoqueLinha[
   const itens = linhas.filter(l => l.competencia === mes && grupoDoPasto(l) === "MATRIZES").sort((a, b) => a.ordem - b.ordem);
   if (!itens.length) return null;
   const total = depreciacaoEstoque(itens);
-  const celula = "px-4 py-2.5 text-right whitespace-nowrap tabular-nums";
+  const celula = "px-2.5 py-2.5 text-right whitespace-nowrap tabular-nums";
   const linha = (nome: string, d: ReturnType<typeof depreciacaoEstoque>, destaque = false) => <tr key={nome} className={`border-t border-border ${destaque ? "bg-muted/50 font-semibold" : ""}`}>
-    <td className="px-4 py-2.5">{nome}</td><td className={celula}>{quantidadeEstoque(d.quantidade)}</td>
+    <td className="px-2.5 py-2.5">{nome}</td><td className={celula}>{quantidadeEstoque(d.quantidade)}</td>
     <td className={celula}>{moedaEstoque(d.brutoCabeca)}</td><td className={`${celula} text-negative`}>{d.acumuladaCabeca ? `– ${moedaEstoque(d.acumuladaCabeca)}` : moedaEstoque(0)}</td><td className={`${celula} font-semibold`}>{moedaEstoque(d.liquidoCabeca)}</td>
     <td className={celula}>{moedaEstoque(d.bruto)}</td><td className={celula}>{moedaEstoque(d.mes)}</td><td className={`${celula} text-negative`}>{d.acumulada ? `– ${moedaEstoque(d.acumulada)}` : moedaEstoque(0)}</td><td className={`${celula} font-semibold`}>{moedaEstoque(d.liquido)}</td>
   </tr>;
   return <section aria-label="Depreciação de matrizes e reprodutores">
     <h2 className="font-display text-base font-semibold">Depreciação · Matrizes e Reprodutores</h2>
     <p className="mt-1 text-xs text-muted-foreground">O custo médio e o valor contábil destes itens já estão líquidos da depreciação acumulada até {mesEstoque(mes)}. Recria e engorda não são depreciadas.</p>
-    <div className="mt-3 overflow-x-auto rounded-md border border-border bg-card"><table className="w-full min-w-[1040px] text-sm">
-      <thead className="bg-muted text-xs"><tr><th className="px-4 py-3 text-left">Categoria</th><th className="px-4 py-3 text-right">Cabeças</th><th className="px-4 py-3 text-right">Custo médio bruto</th><th className="px-4 py-3 text-right">(–) Depreciação/cabeça</th><th className="px-4 py-3 text-right">Custo médio líquido</th><th className="px-4 py-3 text-right">Valor bruto</th><th className="px-4 py-3 text-right">Depreciação do mês</th><th className="px-4 py-3 text-right">(–) Depreciação acumulada</th><th className="px-4 py-3 text-right">Valor líquido</th></tr></thead>
+    <div className="mt-3 overflow-x-auto rounded-md border border-border bg-card"><table className="w-full min-w-[860px] text-[13px]">
+      <thead className="bg-muted text-xs"><tr><th className="px-2.5 py-3 text-left">Categoria</th><th className="px-2.5 py-3 text-right">Cabeças</th><th className="px-2.5 py-3 text-right">Custo médio bruto</th><th className="px-2.5 py-3 text-right">(–) Depreciação/cabeça</th><th className="px-2.5 py-3 text-right">Custo médio líquido</th><th className="px-2.5 py-3 text-right">Valor bruto</th><th className="px-2.5 py-3 text-right">Depreciação do mês</th><th className="px-2.5 py-3 text-right">(–) Depreciação acumulada</th><th className="px-2.5 py-3 text-right">Valor líquido</th></tr></thead>
       <tbody>{itens.map(l => linha(tituloCategoria(l.categoria), depreciacaoEstoque([l])))}{linha("Total", total, true)}</tbody>
     </table></div>
   </section>;
