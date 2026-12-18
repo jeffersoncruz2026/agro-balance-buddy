@@ -1172,6 +1172,10 @@ export type Database = {
           valor_ano_anterior: number
         }[]
       }
+      bp_dre_saldo_sem_filhas: {
+        Args: { p_conta: string; p_importacao_id: string; p_saldo: number }
+        Returns: number
+      }
       cadastro_aprovado: { Args: Record<PropertyKey, never>; Returns: boolean }
       desp_adm_lancamentos: {
         Args: {
